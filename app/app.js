@@ -96,7 +96,7 @@ function panel(name) {
 function changeCompanion(mode, close = true) {
   if (!rizzi) return;
   if (sky.hold) freeze();
-  rizzi.setMode(mode, hero);
+  rizzi.setMode(mode);
   for (const el of $$("[data-companion]")) {
     const chosen = el.dataset.companion === mode;
     el.classList.toggle("chosen", chosen);
@@ -108,6 +108,7 @@ function changeCompanion(mode, close = true) {
     wait: "Риззи останется на этом месте. Позовите её, чтобы продолжить прогулку вместе.",
   }[mode];
   if (close) {
+    hideTips();
     panel("");
     notify({ stroll: "Риззи гуляет сама", follow: "Риззи идёт к вам", wait: "Риззи подождёт здесь" }[mode]);
   }

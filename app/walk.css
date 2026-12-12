@@ -665,6 +665,7 @@ kbd.down {
   opacity: 0;
   pointer-events: none;
 }
+.hiddenUI #companions,
 .hiddenUI header button,
 .hiddenUI footer button,
 .locked header button {

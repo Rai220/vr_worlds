@@ -159,7 +159,7 @@ class Companion {
       this.reset(x, y, Math.atan2(h.x - x, h.y - y));
     }
   }
-  setMode(mode, h) {
+  setMode(mode) {
     this.mode = mode;
     this.delay = this.nextPlan = 0;
     this.greet = mode === "follow";
@@ -262,15 +262,23 @@ class Companion {
       (this.rig.clips.jog.stride - this.rig.clips.walk.stride) * clamp((this.speed - 1.62) / 0.86, 0, 1);
     const old = this.phase;
     this.phase = (old + length / stride) % 1;
-    if (Math.floor(old * 2) !== Math.floor(this.phase * 2) && this.speed > 0.55 && d < 9.4) {
-      const side = this.phase < 0.5 ? 1 : -1;
-      h.gpu.leavePrint(
-        nx + Math.cos(this.yaw) * side * 0.09,
-        ny - Math.sin(this.yaw) * side * 0.09,
-        this.yaw,
-        side,
-        sky.t,
-      );
+    // Mark the newly planted boot, using its actual projected position. In the
+    // two source clips contact occurs just after each half-cycle starts.
+    const contact = this.speed > 1.9 ? 0.038 : 0.079;
+    const bucket = (t) => Math.floor(2 * ((t + 1 - contact) % 1));
+    if (bucket(old) !== bucket(this.phase) && this.speed > 0.55 && d < 9.4) {
+      this.rig.pose(this);
+      const i = bucket(this.phase);
+      const x = this.rig.soles[2 * i],
+        y = this.rig.soles[2 * i + 1],
+        side = i ? 1 : -1;
+      h.gpu.leavePrint(x, y, this.yaw, side, sky.t);
+      if (h.sound?.enabled) {
+        const distance = Math.hypot(x - h.x, y - h.y);
+        const gain = (0.52 * clamp(1 - distance / 9.4, 0, 1)) / (1 + 0.12 * distance);
+        const balance = 0.89 * Math.sin(Math.atan2(x - h.x, y - h.y) - h.yaw);
+        h.sound.step(this.speed > 1.92, side, this.z, gain, balance);
+      }
     }
     const glance = d < 6.2 && Math.abs(nearAngle(toVisitor - this.yaw)) < 1.36;
     const look = clamp(nearAngle((glance ? toVisitor : angle) - this.yaw), -0.61, 0.61);

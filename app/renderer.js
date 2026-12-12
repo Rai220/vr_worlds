@@ -76,6 +76,59 @@ function needlePattern() {
   }
   return canvas;
 }
+function detailLevels(scene) {
+  // Keep the full mesh for the foreground. Compact index sets for distant groups
+  // let the same car body and facade meshes be reused for stereo rendering and on machines without a GPU.
+  const buf = scene.vertices,
+    xyz = new Int32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
+  const idx = new Uint32Array(scene.indices.buffer, scene.indices.byteOffset, scene.indices.byteLength / 4);
+  const packed = new Uint32Array(idx.length * 3);
+  packed.set(idx);
+  let cursor = idx.length;
+  const surf = new Float32Array(idx.length / 3);
+  const keep = [scene.keys.pearlLight, scene.keys.bakeryLight];
+  for (let k = 0; k < idx.length; k += 3) {
+    const a = idx[k] * 5,
+      b = idx[k + 1] * 5,
+      c = idx[k + 2] * 5;
+    const x = xyz[b] - xyz[a],
+      y = xyz[b + 1] - xyz[a + 1],
+      z = xyz[b + 2] - xyz[a + 2];
+    const u = xyz[c] - xyz[a],
+      v = xyz[c + 1] - xyz[a + 1],
+      w = xyz[c + 2] - xyz[a + 2];
+    const p = y * w - z * v,
+      q = z * u - x * w,
+      r = x * v - y * u;
+    surf[k / 3] = keep.includes(buf[a * 4 + 15]) ? 1 : Math.sqrt(p * p + q * q + r * r) / 33554432;
+  }
+  const thresholds = {
+    cars: [0.0027, 0.011],
+    towers: [0.019, 0.057],
+    city: [0.002, 0.034],
+    furniture: [0.0004, 0.0028],
+    close: [0.00004, 0.00014],
+    shops: [0.00014, 0.001],
+    block: [0.009, 0.046],
+    outer: [0, 0],
+    fir: [0.000025, 0.000068],
+  };
+  for (const batch of scene.chunks) {
+    batch.lod = [];
+    for (const cutoff of thresholds[batch.tag] || [0, 0]) {
+      const first = cursor;
+      for (let k = batch.first; k < batch.first + batch.count; k += 3)
+        if (surf[k / 3] >= cutoff) {
+          packed[cursor++] = idx[k];
+          packed[cursor++] = idx[k + 1];
+          packed[cursor++] = idx[k + 2];
+        }
+      batch.lod.push({ first, count: cursor - first });
+    }
+  }
+  scene.indices = packed.subarray(0, cursor);
+}
+
 class StreetGPU {
   constructor(canvas) {
     this.canvas = canvas;
@@ -269,6 +322,7 @@ class StreetGPU {
     this.attr(1, 3, g.BYTE, 20, 12, 0, true);
     this.attr(2, 1, g.UNSIGNED_BYTE, 20, 15, 0, false, true);
     this.attr(3, 2, g.UNSIGNED_SHORT, 20, 16, 0, true);
+    detailLevels(scene);
     this.ebo = this.buffer(scene.indices, true);
     this.cars = {};
     for (const key in scene.cars) {
@@ -609,8 +663,18 @@ class StreetGPU {
     g.bufferSubData(g.ARRAY_BUFFER, 0, arr);
     for (let i = 0; i < 3; i++) this.attr(4 + i, 4, g.FLOAT, 52, i * 16, 1);
     this.attr(7, 1, g.FLOAT, 52, 48, 1);
-    g.drawElementsInstanced(g.TRIANGLES, chunk.count, g.UNSIGNED_INT, chunk.first * 4, n);
-    this.tris += (n * chunk.count) / 3;
+    let draw = chunk;
+    if (this.stereo) {
+      let nearest = Infinity;
+      for (let j = 0; j < n; j++)
+        nearest = Math.min(
+          nearest,
+          Math.hypot(arr[13 * j + 3] - this.midpoint[0], arr[13 * j + 7] - this.midpoint[1]),
+        );
+      if (nearest > 16) draw = chunk.lod[nearest > 37 ? 1 : 0];
+    }
+    g.drawElementsInstanced(g.TRIANGLES, draw.count, g.UNSIGNED_INT, draw.first * 4, n);
+    this.tris += (n * draw.count) / 3;
   }
   structures() {
     const g = this.gl,
@@ -621,8 +685,17 @@ class StreetGPU {
     for (const batch of this.info.chunks) {
       if (batch.tag === "cars" || !this.vis(batch)) continue;
       g.uniform1i(u.fir, batch.tag === "fir" ? 1 : 0);
-      g.drawElements(g.TRIANGLES, batch.count, g.UNSIGNED_INT, batch.first * 4);
-      this.tris += batch.count / 3;
+      let draw = batch;
+      if (this.stereo) {
+        // Choose a shared level for both eyes. Keep the spruce and nearby signs at full detail.
+        const d = Math.hypot(batch.center[0] - this.midpoint[0], batch.center[1] - this.midpoint[1]);
+        const distant = batch.tag === "city" || batch.tag === "block" || batch.tag === "towers";
+        const distance = d - (distant ? 0 : 0.6 * batch.radius);
+        if (batch.tag === "close" && distance > 14) continue;
+        if (distance > (distant ? 16 : 12)) draw = batch.lod[distance > (distant ? 52 : 34) ? 1 : 0];
+      }
+      g.drawElements(g.TRIANGLES, draw.count, g.UNSIGNED_INT, draw.first * 4);
+      this.tris += draw.count / 3;
     }
     g.uniform1i(u.vehicle, 1);
     g.uniform1i(u.fir, 0);
@@ -728,6 +801,8 @@ class StreetGPU {
   render(p, climate, target) {
     const g = this.gl;
     this.tris = 0;
+    this.stereo = !!target;
+    this.midpoint = [p.x, p.y];
     const ca = Math.cos(p.yaw),
       sa = Math.sin(p.yaw),
       ce = Math.cos(p.pitch),

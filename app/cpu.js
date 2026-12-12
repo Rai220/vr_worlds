@@ -61,7 +61,7 @@ class StreetCPU {
       const tone = (k) => raw[((47 - k) * 2304 + k * 49) * 4 + 1];
       lut[1024 + i] = Math.round(tone(j) * (1 - d) + tone(j + 1) * d);
     }
-    this.buildDetail(scene);
+    detailLevels(scene);
     const count = scene.materials.byteLength / 48;
     this.nLed = scene.led.byteLength / 20;
     this.nBalls = scene.balls.byteLength / 24;
@@ -139,58 +139,6 @@ class StreetCPU {
     ctx.width = ctx.height = 1;
     progress(0.95);
     return this;
-  }
-  buildDetail(scene) {
-    // Keep the full mesh for the foreground. Compact index sets for distant groups
-    // let the same car body and facade meshes be reused on machines without a GPU.
-    const buf = scene.vertices,
-      xyz = new Int32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4);
-    const idx = new Uint32Array(scene.indices.buffer, scene.indices.byteOffset, scene.indices.byteLength / 4);
-    const packed = new Uint32Array(idx.length * 3);
-    packed.set(idx);
-    let cursor = idx.length;
-    const surf = new Float32Array(idx.length / 3);
-    const keep = [scene.keys.pearlLight, scene.keys.bakeryLight];
-    for (let k = 0; k < idx.length; k += 3) {
-      const a = idx[k] * 5,
-        b = idx[k + 1] * 5,
-        c = idx[k + 2] * 5;
-      const x = xyz[b] - xyz[a],
-        y = xyz[b + 1] - xyz[a + 1],
-        z = xyz[b + 2] - xyz[a + 2];
-      const u = xyz[c] - xyz[a],
-        v = xyz[c + 1] - xyz[a + 1],
-        w = xyz[c + 2] - xyz[a + 2];
-      const p = y * w - z * v,
-        q = z * u - x * w,
-        r = x * v - y * u;
-      surf[k / 3] = keep.includes(buf[a * 4 + 15]) ? 1 : Math.sqrt(p * p + q * q + r * r) / 33554432;
-    }
-    const thresholds = {
-      cars: [0.0027, 0.011],
-      towers: [0.019, 0.057],
-      city: [0.002, 0.034],
-      furniture: [0.0004, 0.0028],
-      close: [0.00004, 0.00014],
-      shops: [0.00014, 0.001],
-      block: [0.009, 0.046],
-      outer: [0, 0],
-      fir: [0.000025, 0.000068],
-    };
-    for (const batch of scene.chunks) {
-      batch.lod = [];
-      for (const cutoff of thresholds[batch.tag] || [0, 0]) {
-        const first = cursor;
-        for (let k = batch.first; k < batch.first + batch.count; k += 3)
-          if (surf[k / 3] >= cutoff) {
-            packed[cursor++] = idx[k];
-            packed[cursor++] = idx[k + 1];
-            packed[cursor++] = idx[k + 2];
-          }
-        batch.lod.push({ first, count: cursor - first });
-      }
-    }
-    scene.indices = packed.subarray(0, cursor);
   }
   resize(width, height, output = "mono") {
     const maxPixels = this.fxScale < 0.71 ? 315000 : this.mobile ? 481000 : 795000;
