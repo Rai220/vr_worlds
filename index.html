@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Прогулка по трёхмерной зимней Варшавской. Реконструкция по видео 12 декабря 2026 года. Картографические данные © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright">
+<title>Варшавская · Зимняя прогулка с Риззи</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23152729' /%3E%3Cpath d='M16 4v24M6 10l20 12M6 22l20-12' stroke='%23e1eabc' stroke-width='3' /%3E%3C/svg%3E">
+<link rel="stylesheet" href="app/walk.css?v=0aac8d055e77">
+<link rel="canonical" href="https://krestnikov.org/vr_worlds/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://krestnikov.org/vr_worlds/">
+<meta property="og:title" content="Варшавская · Зимняя прогулка с Риззи">
+<meta property="og:description" content="Пройдите по снежному бульвару в Москве. Управляйте погодой и зовите Риззи с собой. Доступен режим VR.">
+<meta property="og:image" content="https://krestnikov.org/vr_worlds/assets/avenue.jpg?v=4c88104d69cd">
+<script>if(location.protocol==="http:" && location.hostname==="krestnikov.org")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
+<link rel="preload" as="image" href="assets/lamps.webp?v=28a25f2b4503">
+<link rel="preload" as="image" href="assets/facades.webp?v=eb5f1b843b99">
+<link rel="preload" as="image" href="assets/shops.webp?v=bfba33ad21dc">
+<link rel="preload" as="image" href="assets/snowdetail.webp?v=59b70702f822">
+<link rel="preload" as="image" href="assets/display.png?v=ecaf714feb5a">
+<link rel="preload" as="image" href="assets/rizzi.webp?v=e8c0a02fe0fe">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="ic-vr" viewBox="0 0 24 24"><path d="M4.8 5.5h14.4c1.6 0 2.8 1.2 2.8 2.8v7.3a2.8 2.8 0 0 1-2.8 2.8h-2.4c-2.3 0-2.4-3.3-4.8-3.3s-2.5 3.3-4.8 3.3H4.8A2.8 2.8 0 0 1 2 15.6V8.3c0-1.6 1.2-2.8 2.8-2.8Z"/><circle cx="7" cy="11.4" r="1.9"/><circle cx="17" cy="11.4" r="1.9"/></symbol>
+<symbol id="ic-crab" viewBox="0 0 24 24"><path d="M4.4 3.5C1.4 5 .5 10.8 5 10.8s3-4.5 1.8-5.3L5 8ZM19.6 3.5c3 1.5 3.9 7.3-.6 7.3s-3-4.5-1.8-5.3L19 8ZM6 10.4 8 13m10-2.6L16 13M6 14l-3-.3-1.6 1.8M6 17l-3 1.6-.6 1.5M18 14l3-.3 1.6 1.8M18 17l3 1.6.6 1.5"/><ellipse cx="12" cy="15.5" rx="6.3" ry="4.6"/><path d="M10 14v.5M14 14v.5"/></symbol>
+<symbol id="ic-sound" viewBox="0 0 24 24"><path d="M11 4L6 8H3v8h3l5 4zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+<symbol id="ic-mute" viewBox="0 0 24 24"><path d="M11 4L6 8H3v8h3l5 4zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="ic-snow" viewBox="0 0 24 24"><path d="M12 1v22M2.47 6.5l19.06 11m0-11-19.06 11M9 3l3 3 3-3m0 18-3-3-3 3M3 10l3.8-.92-.97-3.76M21 14l-3.8.92.97 3.76M5.83 18.68l.97-3.76L3 14m15.17-8.68-.97 3.76L21 10"/></symbol>
+<symbol id="ic-wind" viewBox="0 0 24 24"><path d="M2 8h8a3 3 0 1 0-3-3M3 12h15.5a3.5 3.5 0 1 0-3.5-3.5M4 16h9a3 3 0 1 1-3 3"/></symbol>
+<symbol id="ic-map" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></symbol>
+<symbol id="ic-views" viewBox="0 0 24 24"><rect x="3" y="6.5" width="15" height="14" rx="2"/><path d="M7 3.5h12a2 2 0 0 1 2 2V17M3 17.7l5.1-5.2 4.3 4.6 2.4-2.3 3 3.1"/><circle cx="13.8" cy="10.9" r="1.1"/></symbol>
+<symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M8.8 9a3.3 3.3 0 1 1 5.55 2.46c-1.9 1.5-2.36 1.66-2.36 3.02M12 17.24v.08" stroke-width="2"/></symbol>
+<symbol id="ic-expand" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6m0 6v6h-6M3 15v6h6"/></symbol>
+<symbol id="ic-shrink" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6M9 21v-6H3"/></symbol>
+<symbol id="ic-route" viewBox="0 0 24 24"><path d="M6 19h10.5a3.5 3.5 0 0 0 0-7H7a3.5 3.5 0 0 1 0-7h8m0 0-3-3m3 3-3 3"/><circle cx="4.5" cy="19" r="2.4"/></symbol>
+<symbol id="ic-go" viewBox="0 0 24 24"><path d="M6 4.2v15.6l13-7.8z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ic-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" height="13" width="13" rx="2" fill="currentColor" stroke="none"/></symbol>
+<symbol id="ic-mouse" viewBox="0 0 24 24"><rect x="5.4" y="1.7" width="13.2" height="20.6" rx="6.6"/><path d="M12 5.3v4.1"/></symbol>
+<symbol id="ic-drag" viewBox="0 0 24 24"><path d="M2 12h20M6 8l-4 4 4 4m12-8 4 4-4 4M12 2v20M8 6l4-4 4 4M8 18l4 4 4-4"/></symbol>
+<symbol id="ic-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="ic-home" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.2 8.2 0 1 1 .5 5.4"/></symbol>
+<symbol id="ic-eye" viewBox="0 0 24 24"><path d="M2 12s3-6.5 10-6.5S22 12 22 12s-3 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+<symbol id="ic-left" viewBox="0 0 24 24"><path d="M4 12h16M11 5l-7 7 7 7"/></symbol>
+<symbol id="ic-locate" viewBox="0 0 24 24"><path d="M6 11l14-7-7 16-2-7z"/></symbol>
+<symbol id="ic-capture" viewBox="0 0 24 24"><path d="M4 3l6 16 2.2-6 6-1.5zM13 14l6 6"/></symbol>
+<symbol id="ic-tour" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5.6"/><ellipse cx="12" cy="12" rx="5.6" ry="10"/><path d="M12 2v20M2 12h20"/></symbol>
+<symbol id="ic-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M5 14l2-2 2 2m6-4 4 3-4 3z"/></symbol>
+<symbol id="ic-pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14M16 5v14"/></symbol>
+</svg>
+<main id="street">
+ <div class="splash" id="splash">
+  <img src="assets/avenue.jpg?v=4c88104d69cd" alt="">
+  <div class="startup"><div id="state" role="status">Открываю бульвар</div><div id="progress"><i></i></div>
+  <button id="retry" hidden>Попробовать снова</button>
+</div>
+ </div>
+ <canvas id="world" tabindex="0" aria-label="Трёхмерный бульвар. Ходите клавишами WASD. Поверните камеру мышью или пальцем."></canvas>
+ <div class="contrast"></div>
+ <header>
+  <div class="brand"><svg viewBox="0 0 39 43" aria-hidden="true"><path d="M2 40V13l10-4v31m-6-3V16m11 24V7l10-4v37m-6-4V10m12 30V18l-6-2M0 40h36"/></svg>
+  <div><div class="eyebrow">Москва · Зимний вечер</div><h1>Варшавская</h1></div></div>
+  <nav aria-label="Настройки прогулки">
+   <button class="glass icon" id="audio" title="Включить звук  ·  V" aria-label="Включить звук" aria-pressed="false"><svg><use href="#ic-mute"/></svg></button>
+   <button class="glass" data-panel="weather" id="weatherBtn" title="Погода  ·  P" aria-controls="weather" aria-expanded="false" aria-label="Погода"><svg><use href="#ic-snow"/></svg><span>Погода</span></button>
+   <button class="glass" data-panel="map" id="mapBtn" title="Карта  ·  M" aria-controls="map" aria-expanded="false" aria-label="Карта"><svg><use href="#ic-map"/></svg><span>Карта</span></button>
+
+   <button class="glass" data-panel="vr" id="vrBtn" title="Виртуальная реальность" aria-controls="vr" aria-expanded="false" aria-label="VR"><svg><use href="#ic-vr"/></svg><span>VR</span></button>
+   <button class="glass icon" data-panel="help" id="helpBtn" title="Управление  ·  ?" aria-controls="help" aria-expanded="false" aria-label="Управление"><svg><use href="#ic-help"/></svg></button>
+   <button class="glass icon" id="fullscreen" title="На весь экран  ·  F" aria-label="На весь экран"><svg><use href="#ic-expand"/></svg></button>
+  </nav>
+ </header>
+ <section class="panel" id="vr" hidden aria-label="Виртуальная реальность">
+  <div class="row"><h2>Виртуальная реальность</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+  <p class="instructions" id="vrStatus" role="status">Проверяю подключение гарнитуры…</p>
+  <button class="action" id="enterXR" hidden><svg><use href="#ic-vr"/></svg>Войти в VR</button>
+  <button class="labelled" id="checkXR" hidden><svg><use href="#ic-home"/></svg>Проверить ещё раз</button>
+  <div id="xrControls" hidden class="shortcuts">
+   <p><span>Ходьба</span><b>Левый стик</b></p>
+   <p><span>Поворот на 30°</span><b>Правый стик</b></p>
+   <p><span>Перенос по лучу</span><b>Курок</b></p>
+   <p><span>Позвать Риззи</span><b>Боковая кнопка</b></p>
+  </div>
+  <div class="setting stereo"><button id="splitStart"><svg><use href="#ic-eye"/></svg>Стереопара на экране</button></div>
+  <p class="instructions">Для очков с телефоном поверните экран горизонтально. Потяните для обзора, коснитесь экрана для шага. Для выхода нажмите крестик или Esc.</p>
+  <div id="gyroSetting" class="setting"><label for="gyro">Обзор по наклону телефона</label><input id="gyro" type="checkbox" checked></div>
+ </section>
+ <section class="panel" id="friend" hidden aria-label="Риззи">
+  <div class="row"><h2>Риззи</h2><span id="rDistance"></span><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+  <div class="tabs"><button data-companion="stroll" class="chosen" aria-pressed="true">Гуляет</button><button data-companion="follow" aria-pressed="false">Рядом</button><button data-companion="wait" aria-pressed="false">Ждёт</button></div>
+  <p class="instructions" id="rState">Риззи гуляет по площади. Её видно на карте по бирюзовой точке.</p>
+  <button id="summon" class="action"><svg><use href="#ic-crab"/></svg>Позвать Риззи</button>
+  <button id="locateRizzi" class="labelled"><svg><use href="#ic-map"/></svg>Показать на карте</button>
+ </section>
+ <section class="panel" id="weather" hidden aria-label="Погода">
+  <div class="row"><h2>Погода</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+  <div class="tabs">
+   <button data-weather="still">Тихо</button><button data-weather="normal" class="chosen">Снег</button><button data-weather="storm">Метель</button>
+  </div>
+  <label class="range" for="snow"><span><svg><use href="#ic-snow"/></svg>Снегопад</span><output id="snowVal">59 %</output></label>
+  <input type="range" id="snow" min="0" max="100" value="59" step="1">
+  <label class="range" for="wind"><span><svg><use href="#ic-wind"/></svg>Ветер</span><output id="windVal">37 %</output></label>
+  <input type="range" id="wind" min="0" max="100" value="37" step="1">
+  <label class="range" for="heading"><span>Направление ветра</span><output id="headingVal">→</output></label>
+  <input type="range" id="heading" min="-180" max="180" value="-14" step="1">
+  <div class="setting"><button class="labelled" id="freeze"><svg><use href="#ic-pause"/></svg><span>Остановить время</span></button><button class="mini" id="resetWeather" title="Вернуть погоду" aria-label="Вернуть погоду"><svg><use href="#ic-home"/></svg></button></div>
+ </section>
+ <section class="panel" id="map" hidden aria-label="Карта бульвара">
+  <div class="row"><h2>Карта бульвара</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+  <div class="plan" id="planWrap"><canvas id="miniMap" width="720" height="870" aria-label="Укажите место, куда хотите дойти"></canvas><div id="hotspots"></div></div>
+  <div class="maptip">Нажмите на дорожку, чтобы дойти до неё. Цифры сразу переносят к выбранному виду.</div>
+  <div class="maplegend"><span><i></i>Вы здесь</span><small>© OpenStreetMap · ODbL</small></div>
+ </section>
+
+ <section class="panel" id="help" hidden aria-label="Управление">
+  <div class="row"><h2>Управление</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+  <div class="desktop shortcuts">
+   <p><span>Идти</span><b>W A S D</b></p><p><span>Быстрый шаг</span><b>Shift</b></p>
+   <p><span>Осмотреться</span><b>Тяните мышью</b></p>
+   <p><span>Захватить мышь</span><b>L</b></p><p><span>Приблизить</span><b>Колесо</b></p>
+   <p><span>Выбрать место</span><b>1 – 5</b></p><p><span>Скрыть меню</span><b>H</b></p><p><span>Позвать Риззи</span><b>C</b></p>
+   <p><span>К началу</span><b>R</b></p><p><span>Отмена</span><b>Esc</b></p>
+   <button class="labelled" id="lock"><svg><use href="#ic-capture"/></svg>Смотреть по движению мыши</button>
+  </div>
+  <div class="touch instructions">Ведите пальцем по левому джойстику, чтобы идти. Потяните в любой другой части экрана, чтобы осмотреться. Разведите два пальца для приближения.</div>
+  <p class="instructions">Нажмите на снег, чтобы подойти к месту. Управление вручную останавливает маршрут.</p>
+  <div class="setting"><label for="quality">Качество</label><select id="quality"><option value="auto">Авто</option><option value="high">Высокое</option><option value="low">Экономное</option></select></div>
+  <div class="setting"><label for="sway">Покачивание при ходьбе</label><input id="sway" type="checkbox" checked></div>
+  <div class="setting"><label for="compat">Режим без WebGL</label><input id="compat" type="checkbox"></div>
+  <button class="labelled" id="resetView"><svg><use href="#ic-home"/></svg>Вернуться к ёлке</button>
+  <p class="credits">Карта © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · ODbL<br>Риззи · VRoid © pixiv Inc. · CMU Mocap</p>
+ </section>
+ <div id="stick" class="touch"><div class="ring"><div id="thumb"></div></div><svg><use href="#ic-drag"/></svg></div>
+ <div id="hint-touch" class="touch glass"><svg><use href="#ic-drag"/></svg>Ведите для обзора</div>
+ <footer>
+  <div id="keys" class="glass desktop">
+   <span class="cluster"><span class="row-keys"><kbd data-key="KeyW">W</kbd></span><span class="row-keys"><kbd data-key="KeyA">A</kbd><kbd data-key="KeyS">S</kbd><kbd data-key="KeyD">D</kbd></span></span>
+   <span>Идти</span><i></i>
+   <svg><use href="#ic-mouse"/></svg><span>Осмотреться</span><i></i>
+   <kbd class="wide">Shift</kbd><span>Быстрее</span>
+  </div>
+  <div id="local" hidden><div class="eyebrow"><svg><use href="#ic-locate"/></svg>Сейчас здесь</div><div id="placename">Перед ёлкой</div></div>
+  <div id="companions">
+  <button class="glass" data-panel="friend" id="rizziBtn" title="Риззи · C" aria-controls="friend" aria-expanded="false" aria-label="Риззи"><svg><use href="#ic-crab"/></svg><span>Риззи</span></button>
+  <button id="auto" class="glass"><svg><use href="#ic-route"/></svg><span>Автопрогулка</span></button>
+  </div>
+ </footer>
+ <div id="splitTools" hidden><button id="recenter" class="glass icon" aria-label="Выровнять взгляд"><svg><use href="#ic-locate"/></svg></button><button id="splitEnd" class="glass icon" aria-label="Выйти из стереорежима"><svg><use href="#ic-close"/></svg></button></div>
+ <div id="marker" hidden><div></div></div>
+ <div id="dot"></div>
+ <div id="notice" role="status"></div>
+ <button id="reveal" class="glass icon" aria-label="Показать меню" hidden><svg><use href="#ic-eye"/></svg></button>
+</main>
+
+<script id="assets" type="application/json">{"web":true,"display":"assets/display.png?v=ecaf714feb5a","facades":"assets/facades.webp?v=eb5f1b843b99","lamps":"assets/lamps.webp?v=28a25f2b4503","shops":"assets/shops.webp?v=bfba33ad21dc","snowdetail":"assets/snowdetail.webp?v=59b70702f822","reflection":"assets/reflection.webp?v=16e5149738bd","rizzi":"assets/rizzi.webp?v=e8c0a02fe0fe","transfer":9870656,"mesh":"assets/streets.bin?v=d8c906166740","companion":"assets/companion.bin?v=8c6861ac5d64","software":"assets/walk.wasm?v=24d5f834ba00"}</script>
+
+<script defer src="app/shaders.js?v=0794ec356cb7"></script>
+<script defer src="app/weather.js?v=890e404bd34e"></script>
+<script defer src="app/renderer.js?v=589a18b3c80a"></script>
+<script defer src="app/cpu.js?v=0ff1a215f2a4"></script>
+<script defer src="app/navigation.js?v=066c25b6d564"></script>
+<script defer src="app/sound.js?v=eded435736b1"></script>
+<script defer src="app/rizzi.js?v=77fe64d63b75"></script>
+<script defer src="app/vr.js?v=737da2ed169b"></script>
+<script defer src="app/app.js?v=2e92d0b6aed8"></script>
+</body>
+</html>
