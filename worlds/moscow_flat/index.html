@@ -7,13 +7,22 @@
     <title>Лето в Москве · VR Worlds</title>
     <meta
       name="description"
-      content="Москва с 19-го этажа. Летний свет, прогулка с собакой и вид на Москву из угловых окон. На экране и в Sony PS VR2."
+      content="Прогулка с собакой по квартире на 19-м этаже. Из угловых окон видна летняя Москва. На экране и в Sony PS VR2."
     />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23212a2c'/%3E%3Ccircle cx='16' cy='15' r='9' fill='%23ffd689'/%3E%3Cpath d='M5 18h22M5 22h22' stroke='%23212a2c' stroke-width='2'/%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="app/style.css?v=84a4c7824250">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Лето в Москве · VR Worlds">
+    <meta property="og:description" content="Загляните в квартиру на 19-м этаже. Пройдите с собакой к угловому окну и посмотрите, как над Москвой садится солнце.">
+    <meta property="og:image" content="https://krestnikov.org/vr_worlds/catalog/moscow_flat.jpg">
+    <meta property="og:image:alt" content="Летний вечер в кухне-гостиной с собакой и видом на Москву">
+    <meta property="og:url" content="https://krestnikov.org/vr_worlds/worlds/moscow_flat/">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preload" as="image" href="../../catalog/moscow_flat.jpg">
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/mesh.gz?v=4596f7b9fb1d">
+    <link rel="stylesheet" href="app/style.css?v=1fe180c98905">
   </head>
   <body>
     <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -324,20 +333,20 @@
         </button>
       </section>
     </main>
-    <div id="loading">
+    <div id="loading" class="preview">
       <div>
         <svg viewBox="0 0 80 54" aria-hidden="true">
           <path d="M3 44h74M13 52h54M8 28h7M65 28h7M40 1v8M15 9l6 6M65 9l-6 6M19 44a22 22 0 1 1 42 0" />
         </svg>
         <h1>Лето в Москве</h1>
         <p id="status">Открываем квартиру</p>
-        <progress value="0" max="100"></progress
+        <progress aria-label="Загрузка квартиры" value="0" max="100"></progress
         ><button id="retry" hidden class="wide">Попробовать снова</button>
       </div>
     </div>
     <noscript>Для прогулки включите JavaScript.</noscript>
-    <script>const resourceVersion={"laminate_floor_02.webp":"3aac091b0976","white_oak_veneer.webp":"51dc3134459a","washed_grey_oak_veneer.webp":"63187a5505ae","rough_linen.webp":"b39e43f0a89a","stone_tile_wall.webp":"36510447865f","concrete.webp":"ef89f37ccd0b","decor.webp":"8866558b5020","trees.webp":"4a44e90ee3a6","north19.webp":"97cc1e1bf0c9","east19.webp":"fc8473539333","lake.webp":"5255a1c5259c","city.webp":"1cf280422765","ivory.webp":"a02d1513689d","fibres.webp":"a9055dd5c8d0","collection.webp":"bf381bdef11b","elevation19.webp":"6c23f736c10b","urban19.webp":"2695c4725855","paving19.webp":"33fbdef0a668","canopy19.webp":"7b892bfc7eed","courts19.webp":"9496f8d0a518","day.webp":"4a9a43af1a74","district.webp":"f23254c6af02","gloss.webp":"232121845c13","evening.webp":"f09ef850e9a5","flat.gz":"2d1e0fe6632b","world.json":"2c0806fabf3e","maps.json":"39d5bc9ca7a7","dog.gz":"9b2daebb31d6","bounce.gz":"9d2f4dc88d4a","dog.json":"4af70b857955","cpu.wasm":"6331bf5f2e3a"};</script>
-<script src="app/assets.js?v=8ea197db3947"></script>
+    <script>const resourceVersion={"laminate_floor_02.webp":"3aac091b0976","white_oak_veneer.webp":"51dc3134459a","washed_grey_oak_veneer.webp":"63187a5505ae","rough_linen.webp":"b39e43f0a89a","stone_tile_wall.webp":"36510447865f","concrete.webp":"ef89f37ccd0b","decor.webp":"8866558b5020","trees.webp":"4a44e90ee3a6","north19.webp":"97cc1e1bf0c9","east19.webp":"fc8473539333","lake.webp":"5255a1c5259c","city.webp":"1cf280422765","ivory.webp":"a02d1513689d","fibres.webp":"a9055dd5c8d0","collection.webp":"bf381bdef11b","elevation19.webp":"6c23f736c10b","urban19.webp":"2695c4725855","paving19.webp":"33fbdef0a668","canopy19.webp":"7b892bfc7eed","courts19.webp":"9496f8d0a518","day.webp":"4a9a43af1a74","district.webp":"f23254c6af02","gloss.webp":"232121845c13","evening.webp":"f09ef850e9a5","mesh.gz":"4596f7b9fb1d","world.json":"2c0806fabf3e","maps.json":"39d5bc9ca7a7","dog.gz":"9b2daebb31d6","bounce.gz":"9d2f4dc88d4a","dog.json":"4af70b857955","cpu.wasm":"6331bf5f2e3a"};const assetSizes={"laminate_floor_02.webp":156786,"white_oak_veneer.webp":83676,"washed_grey_oak_veneer.webp":89644,"rough_linen.webp":225280,"stone_tile_wall.webp":109130,"concrete.webp":230636,"decor.webp":687532,"trees.webp":634494,"north19.webp":512324,"east19.webp":489968,"lake.webp":53522,"city.webp":459674,"ivory.webp":136328,"fibres.webp":709356,"collection.webp":637626,"elevation19.webp":347428,"urban19.webp":523504,"paving19.webp":710460,"canopy19.webp":1277726,"courts19.webp":338804,"day.webp":1293916,"district.webp":2310804,"gloss.webp":1341596,"evening.webp":1354868,"mesh.gz":5564859,"world.json":51257,"maps.json":1611,"dog.gz":2081177,"bounce.gz":809619,"dog.json":882};</script>
+<script src="app/assets.js?v=50cc1825b3b4"></script>
 <script src="app/navigation.js?v=7c7f48b906d8"></script>
 <script src="app/dog.js?v=5eb132d277d1"></script>
 <script src="app/dog_walk.js?v=31fd63c0f2c1"></script>
@@ -348,6 +357,6 @@
 <script src="app/vr.js?v=c86a0c0bf6cf"></script>
 <script src="app/looking.js?v=d39d69958ec0"></script>
 <script src="app/controls.js?v=8d338826c2cb"></script>
-<script src="app/main.js?v=1797069c5f41"></script>
+<script src="app/main.js?v=758199f7e932"></script>
   </body>
 </html>

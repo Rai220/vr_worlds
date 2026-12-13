@@ -11,6 +11,74 @@ function basisOf(yaw, pitch) {
     v = Math.cos(pitch);
   return [c, -s, 0, -s * u, -c * u, v, s * v, c * v, u];
 }
+// Only the page build has a manifest with transfer sizes. Drafts, bakes and
+// the self-contained file can still load without any network machinery.
+const packedMesh =
+  (typeof resources !== "undefined" && !!resources["mesh.gz"]) ||
+  (typeof resourceVersion !== "undefined" && !!resourceVersion["mesh.gz"]);
+let reportTransfer;
+function trackTransfer(progress) {
+  if (typeof assetSizes === "undefined") return;
+  const total = Object.values(assetSizes).reduce((a, b) => a + b, 0);
+  const measured = new Map();
+  let bytes = 0, last = -1;
+  reportTransfer = (name, size) => {
+    if (!assetSizes[name]) return;
+    const before = measured.get(name) || 0;
+    const next = Math.min(size, assetSizes[name]);
+    if (next <= before) return;
+    measured.set(name, next);
+    bytes += next - before;
+    const percent = Math.floor((bytes / total) * 90);
+    if (percent <= last) return;
+    last = percent;
+    progress(percent);
+    const format = n => (n / 1000000).toFixed(1).replace(".", ",");
+    $("#status").textContent = bytes === total ? "Готовим сцену" :
+      "Загрузка · " + format(bytes) + " из " + format(total) + " МБ";
+  };
+}
+async function download(name, url) {
+  // Timeout for inactivity, not for the total time on a slow connection.
+  const controller = new AbortController();
+  let timer;
+  const arm = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => controller.abort(), 45000);
+  };
+  try {
+    arm();
+    const r = await fetch(url, {signal: controller.signal});
+    if (!r.ok) throw new Error(String(r.status));
+    if (!reportTransfer || !r.body || !assetSizes[name]) {
+      const data = new Uint8Array(await r.arrayBuffer());
+      reportTransfer?.(name, data.length);
+      return data;
+    }
+    const reader = r.body.getReader();
+    const chunks = [];
+    let length = 0;
+    for (;;) {
+      const {value, done} = await reader.read();
+      if (done) break;
+      arm();
+      chunks.push(value);
+      length += value.byteLength;
+      reportTransfer(name, length);
+    }
+    if (length !== assetSizes[name] && !(name.endsWith(".gz") && length > assetSizes[name]))
+      throw Error("Incomplete response");
+    const bin = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bin.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return bin;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 async function readAsset(name) {
   if (typeof resources !== "undefined") {
     const str = atob(resources[name]);
@@ -18,10 +86,18 @@ async function readAsset(name) {
     for (let i = 0; i < str.length; i++) data[i] = str.charCodeAt(i);
     return data;
   }
-  const version = typeof resourceVersion==="undefined" ? "" : resourceVersion[name];
-  const r = await fetch("assets/" + name + (version ? "?v=" + version : ""));
-  if (!r.ok) throw new Error("Не получен ресурс " + name + " (" + r.status + ")");
-  return new Uint8Array(await r.arrayBuffer());
+  const version = typeof resourceVersion === "undefined" ? "" : resourceVersion[name];
+  const url = "assets/" + name + (version ? "?v=" + version : "");
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await download(name, url);
+    } catch (e) {
+      if (attempt === 2 || /^(400|401|403|404)$/.test(e.message)) {
+        throw Error("Не удалось загрузить " + name + ". Проверьте соединение и повторите попытку.");
+      }
+      await new Promise(resolve => setTimeout(resolve, 480 * (attempt + 1)));
+    }
+  }
 }
 async function unpack(name) {
   const data = await readAsset(name);
@@ -49,23 +125,46 @@ async function imageData(name) {
     URL.revokeObjectURL(url);
   }
 }
+// Inverse of transport.py. Use integer math on the raw float bits so the
+// WebXR, software and desktop renderers see byte-identical geometry.
+function restoreMesh(raw, n, ni) {
+  if (raw.byteLength !== 4 * (n * 11 + ni)) throw Error("Размер 3D-модели изменился. Обновите страницу.");
+  const planes = new Uint8Array(raw, 0, n * 44);
+  const out = new Uint32Array(raw.byteLength / 4);
+  for (let c = 0; c < 11; c++) {
+    let word = 0;
+    for (let start = c * n * 4, a = start, dest = c; a < start + n; a++, dest += 11) {
+      const diff = planes[a] | (planes[a+n] << 8) | (planes[a+2*n] << 16) | (planes[a+3*n] << 24);
+      word = (word + diff) >>> 0;
+      out[dest] = word;
+    }
+  }
+  const steps = new Uint32Array(raw, n * 44);
+  let index = 0;
+  for (let j = 0; j < ni; j++) {
+    index = (index + steps[j]) >>> 0;
+    out[n * 11 + j] = index;
+  }
+  return out.buffer;
+}
 async function loadWorld(progress = () => {}, baking = false) {
-  const [world, maps] = await Promise.all([readData("world.json"), readData("maps.json")]);
-  progress(10);
-  let complete = 0;
-  const pictures = [...maps, { name: "evening" }, { name: "day" }, {name:"district"}];
-  const imgs = Promise.all(
-    pictures.map(async (t) => {
+  trackTransfer(progress);
+  const textures = Promise.all([readData("world.json"), readData("maps.json")]).then(async ([world, maps]) => {
+    const pictures = [...maps, {name: "evening"}, {name: "day"}, {name: "district"}];
+    let complete = 0;
+    const images = await Promise.all(pictures.map(async t => {
       const im = await imageData(t.name);
-      progress(10 + 4 * ++complete);
+      if (!reportTransfer) progress(Math.round(6 + 57 * ++complete / pictures.length));
       return im;
-    }),
-  );
-  const [raw, images, radiance] = await Promise.all([
-    unpack("flat.gz"),
-    imgs,
+    }));
+    return {world, maps, images};
+  });
+  const [wire, {world, maps, images}, radiance] = await Promise.all([
+    unpack(packedMesh ? "mesh.gz" : "flat.gz"),
+    textures,
     baking ? null : imageData("gloss"),
   ]);
+  const raw = packedMesh ? restoreMesh(wire, world.nv, world.ni) : wire;
   if (raw.byteLength !== 4 * (world.nv * 11 + world.ni))
     throw Error("Версии геометрии и материалов различаются. Обновите страницу.");
   const vertices = new Float32Array(raw, 0, world.nv * 11);
@@ -103,7 +202,7 @@ async function loadWorld(progress = () => {}, baking = false) {
       1,
     );
   }
-  progress(65);
+  if (!reportTransfer) progress(65);
   return { world, maps, images, vertices, indices, radiance, params: new Float32Array(mat) };
 }
 

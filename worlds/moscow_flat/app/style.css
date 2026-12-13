@@ -660,6 +660,54 @@ kbd {
   color: var(--accent);
   stroke-width: 3;
 }
+#loading.preview {
+  place-items: end start;
+  background:
+    linear-gradient(10deg, #130e0ce8 0%, #17121199 17%, transparent 48%),
+    url("../../../catalog/moscow_flat.jpg") 44% 55% / cover no-repeat,
+    #342d29;
+}
+#loading.preview div {
+  width: min(100%, 590px);
+  max-width: 100%;
+  padding: 0 0 max(7vh, var(--bottom)) max(6vw, var(--pad));
+  align-items: center;
+  text-align: left;
+  justify-items: start;
+}
+#loading.preview h1 {
+  font-size: clamp(34px, 4.8vw, 66px);
+  margin: 8px 0 0;
+  letter-spacing: -.055em;
+}
+#loading.preview svg {
+  width: clamp(46px, 5vw, 70px);
+  height: auto;
+}
+#loading.preview p {
+  font-size: clamp(15px, 1.34vw, 18px);
+  margin: 10px 0 18px;
+  max-width: 92%;
+  color: #fff6e7;
+  font-variant-numeric: tabular-nums;
+}
+#loading.preview progress {
+  width: min(84vw, 370px);
+  height: 4px;
+}
+@media (max-aspect-ratio: 9/10) {
+  #loading.preview {
+    background-position: 40% 50%;
+    background-size: 100% 100%, auto 100%;
+  }
+  #loading.preview div {
+    padding-bottom: max(var(--bottom), 6vh);
+  }
+}
+@media (max-height: 475px) {
+  #loading.preview svg { display: none; }
+  #loading.preview p { margin: 5px 0 12px; }
+}
 progress {
   height: 3px;
   width: 205px;

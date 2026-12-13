@@ -209,7 +209,8 @@ async function start() {
       }
     }
     dog.pose(0, hero);
-    progress(74);
+    reportTransfer = null;
+    progress(92);
     $("#status").textContent = "Включаем свет";
     await setup(query.get("mode") === "cpu" || location.hash === "#cpu");
     setDay(query.get("light") === "day", false);
