@@ -7,7 +7,7 @@
 <meta name="description" content="Прогулка по трёхмерной зимней Варшавской. Реконструкция по видео 12 декабря 2026 года. Картографические данные © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright">
 <title>Варшавская · Риззи и Балу</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23152729' /%3E%3Cpath d='M16 4v24M6 10l20 12M6 22l20-12' stroke='%23e1eabc' stroke-width='3' /%3E%3C/svg%3E">
-<link rel="stylesheet" href="app/walk.css?v=eb0277bf4d1d">
+<link rel="stylesheet" href="app/walk.css?v=43f9bffa2c1a">
 <link rel="canonical" href="https://krestnikov.org/vr_worlds/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
@@ -79,12 +79,24 @@
   <div class="row"><h2>Sony PS VR2</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
   <p class="instructions" id="vrStatus" role="status">Проверяю подключение гарнитуры…</p>
   <div id="psSetup" hidden><p class="instructions">Подключите шлем через адаптер Sony. В настройках OpenXR выберите SteamVR.</p><a href="https://www.playstation.com/en-us/support/hardware/pc-ps-vr2-set-up/" target="_blank" rel="noopener">Настройка PS VR2 на ПК ↗</a></div>
+  <div class="vr-render" id="vrRender" hidden>
+   <div class="setting"><label for="vrQuality">Разрешение VR</label>
+    <select id="vrQuality" aria-describedby="vrScaleHint">
+     <option value="100" selected>100% · Полное</option>
+     <option value="125">125% · Чётче</option>
+     <option value="80">80% · Быстрее</option>
+    </select>
+   </div>
+   <p id="vrScaleHint" class="instructions"></p>
+   <output id="vrResult" aria-live="polite" hidden></output>
+  </div>
   <button class="action" id="enterXR" hidden><svg><use href="#ic-vr"/></svg>Войти в VR</button>
   <button class="labelled" id="checkXR" hidden><svg><use href="#ic-home"/></svg>Проверить ещё раз</button>
   <div id="xrControls" hidden class="shortcuts">
    <div class="eyebrow">Контроллеры Sense</div>
    <p><span>Ходьба</span><b>Левый стик</b></p>
    <p><span>Поворот на 30°</span><b>Правый стик</b></p>
+   <p><span>Сменить разрешение</span><b>R3</b></p>
    <p><span>Перенос по лучу</span><b>L2 / R2</b></p>
    <p><span>Позвать Балу</span><b>R1</b></p>
    <p><span>Позвать Риззи</span><b>L1</b></p>
@@ -141,7 +153,7 @@
   </div>
   <div class="touch instructions">Ведите пальцем по левому джойстику, чтобы идти. Потяните в любой другой части экрана, чтобы осмотреться. Разведите два пальца для приближения.</div>
   <p class="instructions">Нажмите на снег, чтобы подойти к месту. Управление вручную останавливает маршрут.</p>
-  <div class="setting"><label for="quality">Качество</label><select id="quality"><option value="auto">Авто</option><option value="high">Высокое</option><option value="low">Экономное</option></select></div>
+  <div class="setting"><label for="quality">Качество на экране</label><select id="quality"><option value="auto">Авто</option><option value="high">Высокое</option><option value="low">Экономное</option></select></div>
   <div class="setting"><label for="sway">Покачивание при ходьбе</label><input id="sway" type="checkbox" checked></div>
   <div class="setting"><label for="compat">Режим без WebGL</label><input id="compat" type="checkbox"></div>
   <button class="labelled" id="resetView"><svg><use href="#ic-home"/></svg>Вернуться к ёлке</button>
@@ -175,14 +187,14 @@
 <script id="assets" type="application/json">{"web":true,"display":"assets/display.png?v=ecaf714feb5a","facades":"assets/facades.webp?v=eb5f1b843b99","lamps":"assets/lamps.webp?v=28a25f2b4503","shops":"assets/shops.webp?v=bfba33ad21dc","snowdetail":"assets/snowdetail.webp?v=59b70702f822","reflection":"assets/reflection.webp?v=16e5149738bd","rizzi":"assets/rizzi.webp?v=e8c0a02fe0fe","baloo":"assets/baloo.png?v=3f6ab96a3452","transfer":9871800,"mesh":"assets/streets.bin?v=d8c906166740","companion":"assets/companion.bin?v=8c6861ac5d64","software":"assets/walk.wasm?v=672d6e2ed527"}</script>
 
 <script defer src="app/shaders.js?v=bd2b7bcd6a1a"></script>
-<script defer src="app/weather.js?v=930f544c68f9"></script>
-<script defer src="app/renderer.js?v=685e77f97879"></script>
+<script defer src="app/weather.js?v=7add5199c0cc"></script>
+<script defer src="app/renderer.js?v=c9c09d6bd4be"></script>
 <script defer src="app/cpu.js?v=887b22edeb7f"></script>
 <script defer src="app/navigation.js?v=066c25b6d564"></script>
 <script defer src="app/sound.js?v=83b1bc6b1130"></script>
 <script defer src="app/rizzi.js?v=e3844ef8188c"></script>
 <script defer src="app/baloo.js?v=020fa1016aaa"></script>
-<script defer src="app/vr.js?v=148f665fa5ac"></script>
+<script defer src="app/vr.js?v=8a898cf1e9c1"></script>
 <script defer src="app/app.js?v=3d5fd5f0bfa7"></script>
 </body>
 </html>

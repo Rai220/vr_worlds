@@ -1192,3 +1192,37 @@ kbd.down {
     gap: 4px;
   }
 }
+
+#vrRender {
+  margin: 17px 0 19px;
+}
+#vrRender .setting {
+  gap: 10px;
+}
+#vrQuality {
+  font-size: 13px;
+  max-width: 158px;
+  font-variant-numeric: tabular-nums;
+}
+#vrScaleHint {
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+#vrResult {
+  display: block;
+  border-radius: 9px;
+  background: #e0ebcd0e;
+  padding: 9px 12px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+@media (max-width: 380px) {
+  #vrRender .setting {
+    flex-wrap: wrap;
+  }
+  #vrQuality {
+    max-width: 100%;
+    font-size: 12px;
+  }
+}

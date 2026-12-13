@@ -138,7 +138,7 @@ void main(){
   const postFS = `
 in vec2 fuv;out vec4 frag;
 uniform sampler2D raw,smallGlow,wideGlow,grade;
-uniform float bloom,exposure;
+uniform float bloom,exposure,headset;
 vec3 agx(vec3 c){
  vec3 idx=clamp(log2(1.+max(c,vec3(0.))*32.)*.1,0.,1.)*47.;
  float iz=floor(idx.z);
@@ -164,14 +164,14 @@ void main(){
  float k=smoothstep(.03,.413,length(dir));
  dir=dir/(dot(abs(dir),vec2(1.))+.041)*step0;
  vec3 along=(texture(raw,fuv+dir*.61).rgb+texture(raw,fuv-dir*.61).rgb)*.5;
- vec3 col=mix(center,along,.52*k);
+ vec3 col=mix(center,along,mix(.52,.24,headset)*k);
  vec3 g=texture(smallGlow,fuv).rgb*.152+texture(wideGlow,fuv).rgb*.135;
  col+=g*bloom;
  vec2 delta=fuv-.5;
  col*=1.02-.167*dot(delta,delta);
  // Preserve deliberately flat sRGB artwork through the scene's film transform.
  vec3 outColor=mix(clamp(mix(center,along,.38*k),0.,1.),agx(col*exposure),tapped.a);
- float grain=(hash2(gl_FragCoord.xy)-.5)*.0093;
+ float grain=(hash2(gl_FragCoord.xy)-.5)*.0093*(1.-headset);
  frag=vec4(outColor+grain,1.);
 }
 `;

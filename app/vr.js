@@ -43,11 +43,40 @@ void main(){frag=vec4(tint*(1.+endCap),1.);}`,
   }
 }
 
+const VR_SCALES = [100, 125, 80];
+const VR_PREF = "varshavskaya.psvr2.percent";
+function createVRLayer(session, gl) {
+  // Keep the runtime recommendation when it exceeds the native scale.
+  let factor = 1;
+  try {
+    const native = XRWebGLLayer.getNativeFramebufferScaleFactor?.(session);
+    if (Number.isFinite(native) && native > 1) factor = native;
+  } catch {}
+  const create = (framebufferScaleFactor) =>
+    new XRWebGLLayer(session, gl, {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      ignoreDepthValues: true,
+      framebufferScaleFactor,
+    });
+  try {
+    return create(factor);
+  } catch (err) {
+    if (factor === 1 || gl.isContextLost()) throw err;
+    return create(1);
+  }
+}
+
 class WinterVR {
   constructor() {
     this.session = null;
     this.pending = this.split = false;
     this.available = false;
+    this.resolution = null;
+    this.noticeUntil = 0;
+    this.percent = 100;
     this.activeRays = new Set();
     this.frames = 0;
     this.eyeViews = [];
@@ -65,7 +94,30 @@ class WinterVR {
       }
     };
   }
+  setPercent(percent, save = true) {
+    if (!VR_SCALES.includes(percent)) percent = 100;
+    this.percent = percent;
+    $("#vrQuality").value = String(percent);
+    $("#vrScaleHint").textContent = {
+      100: "Полное разрешение WebXR. Прогулка сохраняет его и при падении частоты кадров.",
+      125: "Дополнительная детализация за счёт рендера в большем размере. Нагрузка на видеокарту возрастёт.",
+      80: "Снижает нагрузку на видеокарту. Изображение будет мягче.",
+    }[percent];
+    if (save) {
+      try {
+        localStorage.setItem(VR_PREF, String(percent));
+      } catch {}
+    }
+    if (this.session) this.noticeUntil = performance.now() + 3100;
+  }
   wire() {
+    let saved = 100;
+    try {
+      saved = Number(localStorage.getItem(VR_PREF));
+    } catch {}
+    const override = Number(new URLSearchParams(location.search).get("vr"));
+    this.setPercent(VR_SCALES.includes(override) ? override : saved, false);
+    $("#vrQuality").onchange = (event) => this.setPercent(Number(event.target.value));
     $("#enterXR").onclick = () => this.enter();
     $("#splitStart").onclick = () => this.startSplit();
     $("#splitEnd").onclick = () => this.stopSplit();
@@ -100,6 +152,7 @@ class WinterVR {
     }
     this.available = ok;
     $("#vrStatus").textContent = status;
+    $("#vrRender").hidden = !ok && !this.resolution;
     $("#enterXR").hidden = !ok;
     $("#checkXR").hidden = ok;
     $("#psSetup").hidden = ok;
@@ -132,14 +185,10 @@ class WinterVR {
       if (session !== this.session) return;
       if (gl.isContextLost() || renderer.gl !== gl)
         throw Error("Не удалось подключить графический процессор.");
-      const layer = new XRWebGLLayer(session, gl, {
-        alpha: false,
-        antialias: false,
-        depth: false,
-        stencil: false,
-        ignoreDepthValues: true,
-        framebufferScaleFactor: 1,
-      });
+      const layer = createVRLayer(session, gl);
+      const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS);
+      const maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+      this.maxSize = [Math.min(dims[0], maxTexture), Math.min(dims[1], maxTexture)];
       this.layer = layer;
       session.updateRenderState({ baseLayer: layer, depthNear: 0.045, depthFar: 646 });
       this.space = await session.requestReferenceSpace("local-floor");
@@ -172,13 +221,13 @@ class WinterVR {
       this.last = this.frames = 0;
       this.turnLatch = this.homeRequested = false;
       this.buttons = new WeakMap();
-      this.renderScale = 1;
-      this.frameCost = 13;
-      this.warmup = 0;
+      this.noticeUntil = 0;
+      this.sizingKey = "";
+      this.notice = null;
       this.activeRays.clear();
       this.eyeViews = [];
       renderer.antialias = false;
-      renderer.fxScale = $("#quality").value === "high" ? 0.92 : 0.67;
+      renderer.xrFiltering(true);
       this.pending = false;
       session.requestAnimationFrame(this.onFrame);
     } catch (err) {
@@ -210,6 +259,14 @@ class WinterVR {
     this.activeRays.clear();
     this.pending = false;
     this.session = this.previous = this.layer = this.space = null;
+    this.noticeUntil = 0;
+    this.notice = null;
+    if (renderer.gl && !renderer.gl.isContextLost()) renderer.xrFiltering(false);
+    if (this.resolution) {
+      const el = $("#vrResult");
+      el.hidden = false;
+      el.textContent = "Последний сеанс · " + this.resolution.label;
+    }
     releaseAll();
     hero.sway = this.savedSway ?? 0.76;
     hero.pitch = clamp(hero.pitch, -1.4, 1.4);
@@ -294,11 +351,15 @@ class WinterVR {
       } else if (src.handedness === "left") move = [0.74 * dead(ax), 0.74 * dead(ay)];
       // Sense lower faces are Cross and Square, upper faces Circle and Triangle.
       // As in the room, act once per rising edge. Triggers/grips use WebXR events.
-      if (gp.mapping === "xr-standard" && gp.buttons.length >= 6) {
-        const down = (gp.buttons[4]?.pressed ? 1 : 0) | (gp.buttons[5]?.pressed ? 2 : 0);
+      if (gp.mapping === "xr-standard" && gp.buttons.length >= 4) {
+        const down =
+          (gp.buttons[4]?.pressed ? 1 : 0) |
+          (gp.buttons[5]?.pressed ? 2 : 0) |
+          (src.handedness === "right" && gp.buttons[3]?.pressed ? 4 : 0);
         const edge = down & ~(this.buttons.get(src) || 0);
         if (edge & 1) freeze();
         if (edge & 2) this.homeRequested = true;
+        if (edge & 4) this.setPercent(VR_SCALES[(VR_SCALES.indexOf(this.percent) + 1) % VR_SCALES.length]);
         this.buttons.set(src, down);
       }
     }
@@ -308,6 +369,108 @@ class WinterVR {
       this.turnLatch = true;
     }
     hero.stick = this.activeRays.size ? [0, 0] : move;
+  }
+  // Briefly show the measured sizes after a deliberate R3 press. A single
+  // plane in head space gives both eyes the same text at the same depth.
+  prepareNotice(head) {
+    const gpu = renderer,
+      g = gpu.gl;
+    if (!gpu.prog.xrNotice) {
+      gpu.program(
+        "xrNotice",
+        `
+        uniform vec3 headPos;
+        uniform mat3 headBasis;
+        out vec2 uv;
+        void main(){
+          vec2 q=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));
+          uv=vec2(q.x,1.-q.y);
+          vec3 offset=vec3((q.x-.5)*1.20,(q.y-.5)*.206-.46,1.82);
+          gl_Position=projectP(headPos+headBasis*offset);
+        }`,
+        `
+        uniform sampler2D noticeTex;
+        in vec2 uv;
+        out vec4 frag;
+        void main(){frag=texture(noticeTex,uv);}`,
+      );
+    }
+    if (!this.notice) {
+      const c = document.createElement("canvas");
+      c.width = 1024;
+      c.height = 176;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "rgba(13,24,25,.93)";
+      ctx.beginPath();
+      ctx.roundRect(1, 1, 1022, 174, 32);
+      ctx.fill();
+      const {
+        render: [w, h],
+        output,
+        percent,
+        requested,
+      } = this.resolution;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#e1eabc";
+      ctx.font = "600 56px system-ui";
+      ctx.fillText(percent + "%   ·   " + w + " × " + h + " на глаз", 512, 76, 978);
+      ctx.fillStyle = "#fffdf7";
+      ctx.font = "38px system-ui";
+      ctx.fillText(
+        "Вывод WebXR   " + output + (requested !== percent ? "   ·   предел GPU" : ""),
+        512,
+        139,
+        975,
+      );
+      g.activeTexture(g.TEXTURE11);
+      if (!gpu.textures.xrNotice)
+        gpu.tex("xrNotice", c.width, c.height, g.RGBA8, g.UNSIGNED_BYTE, c, { mips: true });
+      else {
+        gpu.bind(11, "xrNotice");
+        g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, g.RGBA, g.UNSIGNED_BYTE, c);
+        g.generateMipmap(g.TEXTURE_2D);
+      }
+      this.notice = {};
+    }
+    this.notice.axes = this.basis(head);
+    this.notice.pos = [hero.x, hero.y, hero.z];
+  }
+  drawNotice() {
+    const gpu = renderer,
+      g = gpu.gl,
+      u = gpu.use("xrNotice");
+    g.uniformMatrix3fv(u.headBasis, false, this.notice.axes);
+    g.uniform3fv(u.headPos, this.notice.pos);
+    gpu.bind(11, "xrNotice");
+    g.uniform1i(u.noticeTex, 11);
+    g.bindVertexArray(gpu.empty);
+    g.disable(g.DEPTH_TEST);
+    g.disable(g.CULL_FACE);
+    g.enable(g.BLEND);
+    g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    g.disable(g.BLEND);
+    g.bindVertexArray(null);
+  }
+  sizeEyes(views) {
+    const width = Math.max(...views.map(({ vp }) => vp.width)),
+      height = Math.max(...views.map(({ vp }) => vp.height));
+    const key = this.percent + "@" + views.map(({ vp }) => vp.width + "×" + vp.height).join("/");
+    if (key === this.sizingKey) return;
+    const k = Math.min(this.percent / 100, this.maxSize[0] / width, this.maxSize[1] / height);
+    const w = Math.round(width * k),
+      h = Math.round(height * k);
+    // No monitor pixel budget or frame-time adaptation applies in a headset.
+    // Only explicit quality choices and GL texture/viewport limits affect size.
+    renderer.resize(w, h, "xr");
+    renderer.fxScale = this.percent < 100 ? 0.7 : 1;
+    this.sizingKey = key;
+    const output = [...new Set(views.map(({ vp }) => vp.width + " × " + vp.height))].join(" / ");
+    const actual = Math.round(100 * k);
+    const label = actual + "% · Рендер " + w + " × " + h + " · Вывод WebXR " + output + " на глаз";
+    this.resolution = { percent: actual, requested: this.percent, render: [w, h], output, label };
+    this.notice = null;
+    if (actual !== this.percent) this.noticeUntil = performance.now() + 4000;
   }
   draw(t, frame) {
     const session = this.session;
@@ -347,30 +510,23 @@ class WinterVR {
     simulate(dt, t);
     hero.z = hero.ground + head[13];
     const layer = this.layer;
-    const vp = layer.getViewport(pose.views[0]);
-    if (!vp) return;
-    // Keep the compositor's viewports intact. Adapt just the internal HDR targets.
-    this.frameCost = 0.94 * this.frameCost + 0.06 * clamp(ms, 1, 75);
-    if (++this.warmup >= 100) {
-      if (this.frameCost > 20) this.renderScale = Math.max(0.64, this.renderScale - 0.095);
-      else if (this.frameCost < 15) this.renderScale = Math.min(1, this.renderScale + 0.045);
-      this.warmup = 0;
-    }
-    const quality = $("#quality").value;
-    // Honor runtime projection and full per-eye viewports. High quality keeps
-    // the native OpenXR render target, auto adapts the internal HDR passes.
-    const budget = quality === "low" ? 1050000 : quality === "high" ? Infinity : 2180000;
-    const k =
-      Math.min(1, Math.sqrt(budget / (vp.width * vp.height))) * (quality === "auto" ? this.renderScale : 1);
-    renderer.resize(Math.max(64, Math.round(vp.width * k)), Math.max(64, Math.round(vp.height * k)), "xr");
+    // The sequential eye passes share an HDR target. Always cover the larger
+    // viewport, even if the runtime returns asymmetric eye rectangles.
+    const views = Array.from(pose.views, (v) => ({ v, vp: layer.getViewport(v) })).filter(
+      ({ vp }) => vp?.width && vp.height,
+    );
+    if (!views.length) return;
+    this.sizeEyes(views);
+    const showSize = performance.now() < this.noticeUntil;
+    if (showSize) this.prepareNotice(head);
     const rays = Array.from(this.activeRays, (s) => this.aim(frame, s)).filter(Boolean);
     this.rays = rays;
     this.eyeViews = [];
-    for (const v of pose.views) {
+    for (const { v, vp } of views) {
       const m = v.transform.matrix;
       const target = {
         buffer: layer.framebuffer,
-        viewport: layer.getViewport(v),
+        viewport: vp,
         proj: v.projectionMatrix,
         basis: this.basis(m),
         eye: this.point(m),
@@ -379,6 +535,7 @@ class WinterVR {
       if (!target.viewport) continue;
       this.eyeViews.push({ side: v.eye, eye: target.eye, basis: target.basis, viewport: target.viewport });
       renderer.render(hero, sky, target);
+      if (showSize) this.drawNotice();
     }
     renderer.gl.bindFramebuffer(renderer.gl.FRAMEBUFFER, null);
     this.frames++;

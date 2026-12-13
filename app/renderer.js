@@ -235,6 +235,16 @@ class StreetGPU {
     g.activeTexture(g.TEXTURE0 + unit);
     g.bindTexture(g.TEXTURE_2D, this.textures[name]);
   }
+  xrFiltering(active) {
+    const g = this.gl;
+    if (!this.aniso) return;
+    const n = Math.min(active ? 8 : 4, g.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));
+    for (const name of ["walls", "photos", "detail", "costume", "baloo"]) {
+      if (!this.textures[name]) continue;
+      this.bind(11, name);
+      g.texParameterf(g.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, n);
+    }
+  }
   setupUnits() {
     const g = this.gl;
     this.slots = [
@@ -802,6 +812,7 @@ class StreetGPU {
     const f = this.use("post");
     g.uniform1f(f.bloom, this.float ? 1 : 0.3);
     g.uniform1f(f.exposure, 1);
+    g.uniform1f(f.headset, target?.proj ? 1 : 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
   render(p, climate, target) {
