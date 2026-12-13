@@ -7,6 +7,7 @@
 | Мир | Что внутри |
 | --- | --- |
 | [Варшавская](https://krestnikov.org/vr_worlds/worlds/moscow_home/) | Зимняя прогулка по Москве, снег, ветер, Риззи и рисованный Балу. [Управление](worlds/moscow_home/README.md) · [Без WebGL](https://krestnikov.org/vr_worlds/worlds/moscow_home/?mode=cpu) |
+| [Лето в Москве](https://krestnikov.org/vr_worlds/worlds/moscow_flat/) | Квартира на 19-м этаже, прогулка с собакой и летняя панорама города. [Управление](worlds/moscow_flat/README.md) · [Без WebGL](https://krestnikov.org/vr_worlds/worlds/moscow_flat/?mode=cpu) |
 | [VR-гостиная](https://krestnikov.org/ps_vr2_room/) | Домашний кинозал, локальное видео, панорамы и американские горки. [Проект PS VR2 Room](https://github.com/Rai220/ps_vr2_room) · Требуется WebGL 2 |
 
 Для PS VR2 [подключите шлем к ПК](https://www.playstation.com/en-us/support/hardware/pc-ps-vr2-set-up/), запустите SteamVR с OpenXR и откройте выбранный мир в Chrome или Edge. На Варшавской нажмите **PS VR2 → Войти в VR**. В гостиной нажмите **Войти в VR**. Вернуться к главной можно кнопкой «Миры» на Варшавской или через «Назад» в браузере.

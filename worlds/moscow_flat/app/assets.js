@@ -18,7 +18,8 @@ async function readAsset(name) {
     for (let i = 0; i < str.length; i++) data[i] = str.charCodeAt(i);
     return data;
   }
-  const r = await fetch("assets/" + name);
+  const version = typeof resourceVersion==="undefined" ? "" : resourceVersion[name];
+  const r = await fetch("assets/" + name + (version ? "?v=" + version : ""));
   if (!r.ok) throw new Error("Не получен ресурс " + name + " (" + r.status + ")");
   return new Uint8Array(await r.arrayBuffer());
 }
