@@ -121,6 +121,15 @@ function byDog() {
     panel("");
   } else notify("Нет свободной точки рядом");
 }
+// One view covers three distant landmarks, 14.8 degrees apart. In portrait
+// the original vertical 18° crop can show only the middle one. Leave a small
+// margin on both sides. The headset always uses its own eye projections.
+let frameSkyline = false;
+function skylineFov() {
+  const aspect = innerWidth / Math.max(1, innerHeight);
+  const vertical = 2 * Math.atan(Math.tan(9.6 * DEG) / Math.max(0.01, aspect));
+  return clamp(vertical, 18 * DEG, normalFov());
+}
 function lookup(i) {
   if (i === 0) {
     panel("");
@@ -138,15 +147,17 @@ function lookup(i) {
     ["Шуховская башня",shukhov,.38,8],
     ["Москва из левого окна",-89,0.1,18],
   ][i];
+  frameSkyline = i === 4;
   zoomTitle = title;
   $("#peek span").textContent = title;
   $("#peek").hidden = false;
   hero.yaw = yaw * DEG;
   hero.pitch = pitch * DEG;
-  hero.fov = fov * DEG;
+  hero.fov = frameSkyline ? skylineFov() : fov * DEG;
   hero.activeStop = -1;
 }
 function resetFov() {
+  frameSkyline = false;
   zoomTitle = "";
   $("#peek").hidden = true;
   hero.fov = normalFov();
@@ -273,8 +284,9 @@ function aimFloor(a, b) {
 }
 function zoom(fov) {
   if (vr.split || vr.session) return;
+  frameSkyline = false;
   hero.fov = clamp(fov, 8 * DEG, Math.max(83 * DEG, normalFov()));
-  if (zoomTitle && hero.fov > 34 * DEG) {
+  if (zoomTitle && hero.fov > Math.max(34 * DEG, 1.18 * skylineFov())) {
     zoomTitle = "";
     $("#peek").hidden = true;
   }
@@ -452,6 +464,7 @@ function bindUI() {
   addEventListener("resize", () => {
     if (ready && !vr.session) {
       if (!zoomTitle) hero.fov = normalFov();
+      else if (frameSkyline) hero.fov = skylineFov();
       fit();
     }
   });
