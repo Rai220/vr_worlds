@@ -7,13 +7,13 @@
 <meta name="description" content="Прогулка по трёхмерной зимней Варшавской. Реконструкция по видео 12 декабря 2026 года. Картографические данные © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright">
 <title>Варшавская · Риззи и Балу</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23152729' /%3E%3Cpath d='M16 4v24M6 10l20 12M6 22l20-12' stroke='%23e1eabc' stroke-width='3' /%3E%3C/svg%3E">
-<link rel="stylesheet" href="app/walk.css?v=b555b341c242">
+<link rel="stylesheet" href="app/walk.css?v=eb0277bf4d1d">
 <link rel="canonical" href="https://krestnikov.org/vr_worlds/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://krestnikov.org/vr_worlds/">
 <meta property="og:title" content="Варшавская · Риззи и Балу">
-<meta property="og:description" content="Пройдите по снежному бульвару в Москве. Возьмите на прогулку Риззи и рисованного Балу. Доступен режим VR.">
+<meta property="og:description" content="Пройдите по снежному бульвару в Москве. Возьмите на прогулку Риззи и рисованного Балу. Поддерживается Sony PS VR2 на ПК.">
 <meta property="og:image" content="https://krestnikov.org/vr_worlds/assets/avenue.jpg?v=bfe1976214c3">
 <script>if(location.protocol==="http:" && location.hostname==="krestnikov.org")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
 <link rel="preload" as="image" href="assets/lamps.webp?v=28a25f2b4503">
@@ -70,22 +70,26 @@
    <button class="glass" data-panel="weather" id="weatherBtn" title="Погода  ·  P" aria-controls="weather" aria-expanded="false" aria-label="Погода"><svg><use href="#ic-snow"/></svg><span>Погода</span></button>
    <button class="glass" data-panel="map" id="mapBtn" title="Карта  ·  M" aria-controls="map" aria-expanded="false" aria-label="Карта"><svg><use href="#ic-map"/></svg><span>Карта</span></button>
 
-   <button class="glass" data-panel="vr" id="vrBtn" title="Виртуальная реальность" aria-controls="vr" aria-expanded="false" aria-label="VR"><svg><use href="#ic-vr"/></svg><span>VR</span></button>
+   <button class="glass" data-panel="vr" id="vrBtn" title="Sony PS VR2" aria-controls="vr" aria-expanded="false" aria-label="Sony PS VR2"><svg><use href="#ic-vr"/></svg><span>PS VR2</span></button>
    <button class="glass icon" data-panel="help" id="helpBtn" title="Управление  ·  ?" aria-controls="help" aria-expanded="false" aria-label="Управление"><svg><use href="#ic-help"/></svg></button>
    <button class="glass icon" id="fullscreen" title="На весь экран  ·  F" aria-label="На весь экран"><svg><use href="#ic-expand"/></svg></button>
   </nav>
  </header>
- <section class="panel" id="vr" hidden aria-label="Виртуальная реальность">
-  <div class="row"><h2>Виртуальная реальность</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+ <section class="panel" id="vr" hidden aria-label="Sony PS VR2">
+  <div class="row"><h2>Sony PS VR2</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
   <p class="instructions" id="vrStatus" role="status">Проверяю подключение гарнитуры…</p>
+  <div id="psSetup" hidden><p class="instructions">Подключите шлем через адаптер Sony. В настройках OpenXR выберите SteamVR.</p><a href="https://www.playstation.com/en-us/support/hardware/pc-ps-vr2-set-up/" target="_blank" rel="noopener">Настройка PS VR2 на ПК ↗</a></div>
   <button class="action" id="enterXR" hidden><svg><use href="#ic-vr"/></svg>Войти в VR</button>
   <button class="labelled" id="checkXR" hidden><svg><use href="#ic-home"/></svg>Проверить ещё раз</button>
   <div id="xrControls" hidden class="shortcuts">
+   <div class="eyebrow">Контроллеры Sense</div>
    <p><span>Ходьба</span><b>Левый стик</b></p>
    <p><span>Поворот на 30°</span><b>Правый стик</b></p>
-   <p><span>Перенос по лучу</span><b>Курок</b></p>
-   <p><span>Позвать Риззи</span><b>Левый хват</b></p>
-   <p><span>Позвать Балу</span><b>Правый хват</b></p>
+   <p><span>Перенос по лучу</span><b>L2 / R2</b></p>
+   <p><span>Позвать Балу</span><b>R1</b></p>
+   <p><span>Позвать Риззи</span><b>L1</b></p>
+   <p><span>Пауза анимации</span><b>× / □</b></p>
+   <p><span>К ёлке</span><b>○ / △</b></p>
   </div>
   <div class="setting stereo"><button id="splitStart"><svg><use href="#ic-eye"/></svg>Стереопара на экране</button></div>
   <p class="instructions">Для очков с телефоном поверните экран горизонтально. Потяните для обзора, коснитесь экрана для шага. Для выхода нажмите крестик или Esc.</p>
@@ -178,7 +182,7 @@
 <script defer src="app/sound.js?v=83b1bc6b1130"></script>
 <script defer src="app/rizzi.js?v=e3844ef8188c"></script>
 <script defer src="app/baloo.js?v=020fa1016aaa"></script>
-<script defer src="app/vr.js?v=28bc2d8ff0e1"></script>
-<script defer src="app/app.js?v=76f3fa73b96e"></script>
+<script defer src="app/vr.js?v=148f665fa5ac"></script>
+<script defer src="app/app.js?v=3d5fd5f0bfa7"></script>
 </body>
 </html>

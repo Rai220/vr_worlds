@@ -1158,3 +1158,37 @@ kbd.down {
     width: 19px;
   }
 }
+
+#psSetup a {
+  color: var(--tone);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#psSetup .instructions {
+  margin: 0 0 6px;
+}
+#checkXR {
+  margin-top: 18px;
+}
+#xrControls {
+  border-top: 1px solid var(--stroke);
+  padding-top: 19px;
+  margin-top: 20px;
+}
+#xrControls b {
+  font-variant-numeric: tabular-nums;
+}
+#xrControls .eyebrow {
+  margin-bottom: 14px;
+}
+@media (max-width: 365px) {
+  nav #vrBtn {
+    padding: 0 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  header nav {
+    gap: 4px;
+  }
+}

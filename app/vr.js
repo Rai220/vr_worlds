@@ -1,4 +1,6 @@
-/* WebXR uses the same depth-tested world as the desktop view. Each XRView
+/* Sony PS VR2 via the PC adapter, SteamVR/OpenXR and desktop WebXR.
+   The local-floor lifecycle and per-hand inputs follow ps_vr2_room.
+   WebXR uses the same depth-tested world as the desktop view. Each XRView
    supplies its own optical centre, pose and viewport, including headset roll. */
 function drawPointers(gpu, rays) {
   const gl = gpu.gl;
@@ -73,7 +75,7 @@ class WinterVR {
     };
     $("#checkXR").onclick = () => this.check();
     $("#vrBtn").addEventListener("click", () => this.check());
-    navigator.xr?.addEventListener("devicechange", this.compat);
+    navigator.xr?.addEventListener?.("devicechange", this.compat);
     document.addEventListener("fullscreenchange", () => {
       if (this.split && this.wentFull && !document.fullscreenElement) this.stopSplit();
     });
@@ -82,24 +84,26 @@ class WinterVR {
     if (this.pending || this.session) return;
     let ok = false,
       status = "";
-    if (!window.isSecureContext) status = "Для шлема откройте сайт по HTTPS.";
+    if (!window.isSecureContext) status = "Откройте прогулку на ПК по HTTPS для подключения PS VR2.";
     else if (!renderer?.gl || renderer.cpu)
-      status = "Сейчас включён режим без WebGL. Для шлема нужен WebGL 2 и браузер с WebXR.";
+      status = "Сейчас включён просмотр без WebGL. Для PS VR2 нужны WebGL 2 и WebXR на игровом ПК.";
     else if (!navigator.xr)
-      status = "Откройте эту страницу в браузере шлема с WebXR или подключите гарнитуру к компьютеру.";
+      status = "WebXR недоступен. Откройте сайт на ПК с Windows в Chrome или Edge после запуска SteamVR.";
     else {
       try {
         ok = await navigator.xr.isSessionSupported("immersive-vr");
       } catch (e) {}
+      if (this.pending || this.session) return;
       status = ok
-        ? "Гарнитура готова. Встаньте в центре свободной игровой зоны."
-        : "Гарнитура не обнаружена. Откройте сайт в шлеме или подключите его и повторите проверку.";
+        ? "WebXR готов. Встаньте в центре игровой зоны и посмотрите прямо."
+        : "Шлем не найден. Подключите PS VR2 к ПК, запустите SteamVR и проверьте подключение ещё раз.";
     }
     this.available = ok;
     $("#vrStatus").textContent = status;
     $("#enterXR").hidden = !ok;
     $("#checkXR").hidden = ok;
-    $("#xrControls").hidden = !ok;
+    $("#psSetup").hidden = ok;
+    $("#xrControls").hidden = false;
     $("#vrBtn").classList.toggle("supported", ok);
   }
   async enter() {
@@ -111,7 +115,7 @@ class WinterVR {
     try {
       // Keep requestSession directly inside the user-activation handler.
       session = await navigator.xr.requestSession("immersive-vr", {
-        optionalFeatures: ["local-floor", "hand-tracking"],
+        requiredFeatures: ["local-floor"],
       });
       this.session = session;
       session.addEventListener("end", () => this.restore(session), { once: true });
@@ -138,13 +142,7 @@ class WinterVR {
       });
       this.layer = layer;
       session.updateRenderState({ baseLayer: layer, depthNear: 0.045, depthFar: 646 });
-      this.floor = true;
-      try {
-        this.space = await session.requestReferenceSpace("local-floor");
-      } catch (e) {
-        this.floor = false;
-        this.space = await session.requestReferenceSpace("local");
-      }
+      this.space = await session.requestReferenceSpace("local-floor");
       if (session !== this.session) return;
       this.space.addEventListener("reset", () => {
         this.previous = null;
@@ -172,14 +170,15 @@ class WinterVR {
       });
       this.previous = null;
       this.last = this.frames = 0;
-      this.turnLatch = false;
+      this.turnLatch = this.homeRequested = false;
+      this.buttons = new WeakMap();
       this.renderScale = 1;
       this.frameCost = 13;
       this.warmup = 0;
       this.activeRays.clear();
       this.eyeViews = [];
       renderer.antialias = false;
-      renderer.fxScale = 0.67;
+      renderer.fxScale = $("#quality").value === "high" ? 0.92 : 0.67;
       this.pending = false;
       session.requestAnimationFrame(this.onFrame);
     } catch (err) {
@@ -222,7 +221,12 @@ class WinterVR {
       fit();
       play();
       this.check();
-      if (this.failure) notify(this.failure, 4600);
+      if (this.failure) {
+        panel("vr");
+        $("#vrStatus").textContent = this.failure;
+        $("#psSetup").hidden = false;
+        notify(this.failure, 4600);
+      }
     }
   }
   // Transform a direction in the headset's right-handed Y-up reference space.
@@ -238,7 +242,7 @@ class WinterVR {
   }
   point(m) {
     const [x, y, z] = this.axis(m[12] - this.previous[0], m[13], m[14] - this.previous[1]);
-    return [hero.x + x, hero.y + y, hero.ground + this.baseHeight + z];
+    return [hero.x + x, hero.y + y, hero.ground + z];
   }
   aim(frame, source) {
     if (!source?.targetRaySpace || !this.previous) return null;
@@ -276,13 +280,27 @@ class WinterVR {
   input() {
     let move = [0, 0],
       turn = 0;
-    const dead = (x) => Math.sign(x) * clamp((Math.abs(x) - 0.16) / 0.84, 0, 1);
+    const dead = (x) => (Math.abs(x) > 0.18 ? x : 0);
     for (const src of this.session.inputSources) {
-      const a = src.gamepad?.axes;
-      if (!a || a.length < 2) continue;
-      const i = a.length >= 4 && (Math.abs(a[2]) + Math.abs(a[3]) > 0 || (!a[0] && !a[1])) ? 2 : 0;
-      if (src.handedness === "right") turn = a[i];
-      else move = [0.74 * dead(a[i]), 0.74 * dead(a[i + 1])];
+      const gp = src.gamepad;
+      if (!gp) continue;
+      // SteamVR can expose a generic profile. Never gate on a vendor ID.
+      const a = gp.axes,
+        i = a.length >= 4 ? 2 : 0;
+      const ax = a[i] || 0,
+        ay = a[i + 1] || 0;
+      if (src.handedness === "right") {
+        if (Math.abs(ax) >= Math.abs(ay)) turn = ax;
+      } else if (src.handedness === "left") move = [0.74 * dead(ax), 0.74 * dead(ay)];
+      // Sense lower faces are Cross and Square, upper faces Circle and Triangle.
+      // As in the room, act once per rising edge. Triggers/grips use WebXR events.
+      if (gp.mapping === "xr-standard" && gp.buttons.length >= 6) {
+        const down = (gp.buttons[4]?.pressed ? 1 : 0) | (gp.buttons[5]?.pressed ? 2 : 0);
+        const edge = down & ~(this.buttons.get(src) || 0);
+        if (edge & 1) freeze();
+        if (edge & 2) this.homeRequested = true;
+        this.buttons.set(src, down);
+      }
     }
     if (Math.abs(turn) < 0.31) this.turnLatch = false;
     if (!this.turnLatch && Math.abs(turn) > 0.72) {
@@ -304,10 +322,15 @@ class WinterVR {
     const dt = clamp(ms * 0.001, 0, 0.085);
     this.last = t;
     const head = pose.transform.matrix;
+    if (this.homeRequested) {
+      this.homeRequested = false;
+      this.activeRays.clear();
+      teleport(1);
+      this.previous = null;
+    }
     if (!this.previous) {
       this.yaw = hero.yaw - Math.atan2(-head[8], head[10]);
       this.previous = [head[12], head[14]];
-      this.baseHeight = this.floor ? 0 : 1.595 - head[13];
     }
     this.input();
     this.cs = Math.cos(this.yaw);
@@ -322,7 +345,7 @@ class WinterVR {
     hero.yaw = Math.atan2(forward[0], forward[1]);
     hero.pitch = Math.asin(clamp(forward[2], -1, 1));
     simulate(dt, t);
-    hero.z = hero.ground + this.baseHeight + head[13];
+    hero.z = hero.ground + head[13];
     const layer = this.layer;
     const vp = layer.getViewport(pose.views[0]);
     if (!vp) return;
@@ -333,7 +356,12 @@ class WinterVR {
       else if (this.frameCost < 15) this.renderScale = Math.min(1, this.renderScale + 0.045);
       this.warmup = 0;
     }
-    const k = Math.min(1, Math.sqrt(1120000 / (vp.width * vp.height))) * this.renderScale;
+    const quality = $("#quality").value;
+    // Honor runtime projection and full per-eye viewports. High quality keeps
+    // the native OpenXR render target, auto adapts the internal HDR passes.
+    const budget = quality === "low" ? 1050000 : quality === "high" ? Infinity : 2180000;
+    const k =
+      Math.min(1, Math.sqrt(budget / (vp.width * vp.height))) * (quality === "auto" ? this.renderScale : 1);
     renderer.resize(Math.max(64, Math.round(vp.width * k)), Math.max(64, Math.round(vp.height * k)), "xr");
     const rays = Array.from(this.activeRays, (s) => this.aim(frame, s)).filter(Boolean);
     this.rays = rays;

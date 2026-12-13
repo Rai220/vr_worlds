@@ -240,6 +240,10 @@ function keydown(e) {
   const code = e.code;
   if (vr.session) {
     if (code === "Escape") vr.finish();
+    else if (["KeyW", "KeyA", "KeyS", "KeyD"].includes(code)) hero.keys.add(code);
+    else if (!e.repeat && code === "KeyB") changeBear("follow", false);
+    else if (!e.repeat && code === "KeyC") changeCompanion("follow", false);
+    else if (!e.repeat && code === "KeyR") vr.homeRequested = true;
     return;
   }
   if (vr.split && code === "Escape") {
