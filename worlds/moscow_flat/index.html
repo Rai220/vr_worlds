@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#211e1a" />
+    <title>Лето в Москве · VR Worlds</title>
+    <meta
+      name="description"
+      content="Москва с 19-го этажа. Летний свет, прогулка с собакой и вид на Москву из угловых окон. На экране и в Sony PS VR2."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23212a2c'/%3E%3Ccircle cx='16' cy='15' r='9' fill='%23ffd689'/%3E%3Cpath d='M5 18h22M5 22h22' stroke='%23212a2c' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="app/style.css">
+  </head>
+  <body>
+    <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M3 10h5m4 0h9m-6-7v7M9 21v-6m6 0h6" />
+      </symbol>
+      <symbol id="i-paw" viewBox="0 0 24 24">
+        <g fill="currentColor" stroke="none">
+          <ellipse cx="8" cy="5.7" rx="2.3" ry="3.5" transform="rotate(-14 8 5.7)" />
+          <ellipse cx="16" cy="5.7" rx="2.3" ry="3.5" transform="rotate(14 16 5.7)" />
+          <ellipse cx="3.5" cy="11" rx="1.96" ry="3.1" transform="rotate(-25 3.5 11)" />
+          <ellipse cx="20.5" cy="11" rx="1.96" ry="3.1" transform="rotate(25 20.5 11)" />
+          <path
+            d="M6 16c1.6-1.8 2.2-5.4 6-5.4s4.4 3.6 6 5.4c2.8 4-.1 6.5-3 5.6q-3-1-6 0C6 22.5 3.2 20 6 16"
+          />
+        </g>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <path
+          d="M2 17h20M5 21h14M12 3v3M3.7 7.1l2.1 2M20.3 7.1l-2.1 2M2 13h2m16 0h2M6.6 17a5.55 5.55 0 1 1 10.8 0"
+        />
+      </symbol>
+      <symbol id="i-day" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5m11-11L19 5" />
+      </symbol>
+      <symbol id="i-vr" viewBox="0 0 24 24">
+        <path
+          d="M5 6h14c1.7 0 2.5 1.2 2.8 3l.7 6.4c.2 2-1.6 3.3-3.7 3.3H17c-2.8 0-2.5-3.1-5-3.1s-2.2 3.1-5 3.1H5.2c-2.1 0-3.9-1.3-3.7-3.3L2.2 9C2.4 7.2 3.3 6 5 6Z"
+        />
+        <path d="M6 6l1-2h10l1 2M5.5 10h2m9 0h2" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24">
+        <path d="M6 4.8v14.4c0 1.3 1.1 2 2.2 1.3l12-7.3q1.4-1.1 0-2.3l-12-7.4C7.1 2.8 6 3.5 6 4.8Z" />
+      </symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24">
+        <rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></symbol>
+      <symbol id="i-vol" viewBox="0 0 24 24">
+        <path d="M11 4 6 9H3v6h3l5 5V4Zm4 5c2 2 2 4 0 6m3-9c4.5 4 4.5 8 0 12" />
+      </symbol>
+      <symbol id="i-muted" viewBox="0 0 24 24">
+        <path d="M11 4 6 9H3v6h3l5 5V4Zm5 6 5 5m0-5-5 5" />
+      </symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" /></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9.2" />
+        <path d="M9.5 9.3a2.6 2.6 0 1 1 4.5 1.8c-.8.9-2 1.4-2 2.9" />
+        <circle cx="12" cy="17" r=".6" fill="currentColor" />
+      </symbol>
+      <symbol id="i-hide" viewBox="0 0 24 24">
+        <path
+          d="M3 3l18 18M10 5.5l2-.2c5.8 0 10 6.7 10 6.7a21 21 0 0 1-3 3.7M6.5 6.9A19.9 19.9 0 0 0 2 12s4.2 6.7 10 6.7a9 9 0 0 0 4.8-1.4M10 10a3 3 0 0 0 4 4"
+        />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s4.2-6.7 10-6.7S22 12 22 12s-4.2 6.7-10 6.7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-locate" viewBox="0 0 24 24">
+        <path d="M12 2v4m0 12v4M2 12h4m12 0h4" />
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="1.5" />
+      </symbol>
+      <symbol id="i-peek" viewBox="0 0 24 24">
+        <path
+          d="M2.3 14.5 5.4 5c.3-.9 4.5-.9 4.7.2l.4 10m11.2-.7L18.6 5c-.3-.9-4.5-.9-4.7.2l-.4 10M10 9h4m-4 4h4"
+        />
+        <circle cx="6.23" cy="15.6" r="4.3" />
+        <circle cx="17.77" cy="15.6" r="4.3" />
+      </symbol>
+      <symbol id="i-mouse" viewBox="0 0 24 24">
+        <rect x="5" y="2" width="14" height="20" rx="7" />
+        <path d="M12 2v8M5.5 10h13M12 5v2" />
+      </symbol>
+    </svg>
+    <main id="sceneView" aria-label="Прогулка по квартире">
+      <div id="viewport">
+        <canvas
+          id="scene"
+          aria-label="Посмотрите вокруг мышью или пальцем. Идите клавишами WASD или касанием пола."
+          tabindex="0"
+        ></canvas>
+      </div>
+      <div id="marker" hidden></div>
+      <div id="reticle" aria-hidden="true"></div>
+      <div id="hud">
+        <header>
+          <div class="identity glass">
+            <a class="icon" href="../../" title="Все миры" aria-label="Миры"><svg><use href="#i-back"/></svg></a>
+            <div class="title"><b>Лето в Москве</b><span id="place">Кухня-гостиная</span></div>
+          </div>
+          <div class="toptools">
+            <div class="glass group">
+              <button
+                id="look"
+                class="icon"
+                title="Захват мыши · L"
+                aria-label="Включить обзор с захватом мыши"
+                aria-pressed="false"
+              >
+                <svg><use href="#i-mouse" /></svg>
+              </button>
+              <button
+                class="icon"
+                id="sound"
+                title="Звук · V"
+                aria-label="Включить звук"
+                aria-pressed="false"
+              >
+                <svg><use href="#i-muted" /></svg>
+              </button>
+              <button class="icon" id="expand" title="Во весь экран · F" aria-label="Во весь экран">
+                <svg><use href="#i-full" /></svg>
+              </button>
+              <button
+                class="icon"
+                data-panel="help"
+                id="helpBtn"
+                title="Управление и настройки · ?"
+                aria-label="Управление и настройки"
+              >
+                <svg><use href="#i-help" /></svg>
+              </button>
+            </div>
+            <button class="vr" data-panel="vr" id="vrBtn" title="Открыть меню VR">
+              <svg><use href="#i-vr" /></svg>PS VR2
+            </button>
+          </div>
+        </header>
+        <div id="sticks" aria-hidden="true">
+          <div id="joystick"><i></i></div>
+        </div>
+        <nav class="glass" aria-label="Прогулка">
+          <button data-panel="map" title="Комнаты · M">
+            <svg><use href="#i-map" /></svg><span>Комнаты</span>
+          </button>
+          <button id="tour" title="Маршрут по квартире · G" aria-pressed="false">
+            <svg><use href="#i-play" /></svg><span>Прогулка</span>
+          </button>
+          <button data-panel="pet" id="petBtn" title="Собака · C">
+            <svg><use href="#i-paw" /></svg><span>Собака</span>
+          </button>
+          <button data-panel="view" title="Вид из окна и освещение · P">
+            <svg><use href="#i-sun" /></svg><span>Вид из окна</span>
+          </button>
+          <button id="hide" class="icon" title="Скрыть меню · H" aria-label="Скрыть меню">
+            <svg><use href="#i-hide" /></svg>
+          </button>
+        </nav>
+        <div class="glass hint" id="hint">
+          Клик по сцене — обзор мышью <i></i> WASD — идти <i></i> Esc — курсор
+        </div>
+      </div>
+      <button id="show" hidden class="icon glass" title="Показать меню · H" aria-label="Показать меню">
+        <svg><use href="#i-eye" /></svg>
+      </button>
+      <div id="splitTools" class="glass" hidden>
+        <button class="icon" id="recenter" aria-label="По центру">
+          <svg><use href="#i-locate" /></svg></button
+        ><button class="icon" id="splitEnd" aria-label="Вернуться к обычному обзору">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="notice" class="glass" hidden role="status"></div>
+      <div id="peek" class="glass" hidden>
+        <svg><use href="#i-peek" /></svg><span></span
+        ><button class="icon" id="unzoom" title="Обычный обзор" aria-label="Обычный обзор">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <div id="shade" hidden></div>
+      <section class="popup glass" id="map" hidden role="dialog" aria-labelledby="mapTitle">
+        <h2 id="mapTitle">Комнаты <span class="area">97 м²</span></h2>
+        <div class="floor">
+          <div>
+            <canvas
+              id="plan"
+              width="540"
+              height="690"
+              aria-label="План квартиры. Выберите свободную точку для ходьбы."
+            ></canvas>
+            <div class="keys"><span>Вы</span><span>Собака</span></div>
+          </div>
+          <div id="destinations"></div>
+        </div>
+        <p>Выберите комнату для перехода или точку на плане, чтобы подойти к ней пешком.</p>
+      </section>
+      <section class="popup glass" id="pet" hidden role="dialog" aria-labelledby="petTitle">
+        <h2 id="petTitle">Собака</h2>
+        <p id="petWhere" aria-live="polite"></p>
+        <div class="choices">
+          <button data-dog="follow" class="item">
+            <svg><use href="#i-paw" /></svg>Ко мне<kbd>C</kbd>
+          </button>
+          <button data-dog="stroll" class="item">Гулять по квартире</button>
+          <button data-dog="stay" class="item">Ждать на месте</button>
+          <button data-dog="hidden" class="item">Скрыть собаку</button>
+        </div>
+        <button id="findDog" class="wide">
+          <svg><use href="#i-locate" /></svg>Посмотреть на собаку
+        </button>
+      </section>
+      <section class="popup glass" id="view" hidden role="dialog" aria-labelledby="skyTitle">
+        <h2 id="skyTitle">Вид с 19-го этажа</h2>
+        <div class="toggle">
+          <button data-time="1"><svg><use href="#i-day" /></svg>День</button>
+          <button data-time="0"><svg><use href="#i-sun" /></svg>Закат</button>
+        </div>
+        <h3>Подойти ближе</h3>
+        <div class="choices viewGrid">
+          <button class="item" data-place="9">Левое окно<kbd>0</kbd></button>
+          <button class="item" data-place="1">Правое окно<kbd>2</kbd></button>
+          <button class="item" id="byTV">У телевизора</button>
+          <button class="item" id="byAvenue">Вид на бульвар</button>
+          <button class="item spanTwo" id="byConsole">PlayStation на тумбе</button>
+        </div>
+        <h3>Приблизить из левого окна</h3>
+        <div class="choices viewGrid">
+          <button class="item spanTwo" data-peek="4"><svg><use href="#i-peek" /></svg>Панорама центра Москвы</button>
+          <button class="item" data-peek="1">Останкинская башня</button>
+          <button class="item" data-peek="2">Кремль</button>
+          <button class="item" data-peek="3">Шуховская башня</button>
+          <button class="item" data-peek="0">Москва-Сити</button>
+        </div>
+        <p>Сити видна у стекла, если повернуться налево почти вдоль стены. Колесо мыши меняет приближение.</p>
+        <p class="mapCredit">Квартал LIFE Варшавская · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></p>
+      </section>
+      <section class="popup glass" id="help" hidden role="dialog" aria-labelledby="helpTitle">
+        <h2 id="helpTitle">Управление</h2>
+        <p>
+          Нажмите на сцену и двигайте мышью без удержания кнопки. Esc или правая кнопка возвращают курсор.
+          Для ходьбы по точке нажмите на пол с Shift или наведите центральную точку на пол и щёлкните. На
+          телефоне тяните пальцем для обзора и коснитесь пола для ходьбы.
+        </p>
+        <dl>
+          <dt>WASD · стрелки</dt>
+          <dd>Идти</dd>
+          <dt>Shift · Q / E</dt>
+          <dd>Ускорение · поворот</dd>
+          <dt>1–9 · 0 · M</dt>
+          <dd>Переходы · план</dd>
+          <dt>G · C · P</dt>
+          <dd>Обход · собака · свет</dd>
+          <dt>H · L · F</dt>
+          <dd>Меню · мышь · весь экран</dd>
+          <dt>R · Пробел</dt>
+          <dd>К началу · пауза</dd>
+        </dl>
+        <div id="mouseSettings">
+          <h3>Обзор мышью</h3>
+          <label
+            >Чувствительность <output id="mousePercent">100%</output>
+            <input type="range" id="mouseGain" min="20" max="250" value="100" step="5" />
+          </label>
+          <label class="check"
+            ><input type="checkbox" id="autoLock" checked />Захватывать мышь по клику на сцене</label
+          >
+          <label class="check"><input type="checkbox" id="invertY" />Инвертировать вертикаль</label>
+        </div>
+        <h3 id="engine">Графика</h3>
+        <label
+          >Поле зрения на экране <output id="fovValue">68,5°</output>
+          <input type="range" id="fovRange" min="52" max="85" value="68.5" step=".5" />
+        </label>
+        <label
+          >Высота взгляда <output id="heightValue"></output
+          ><input type="range" id="height" min="88" max="192" value="151"
+        /></label>
+        <button id="engineSwitch" class="wide">Открыть без WebGL</button>
+      </section>
+      <section class="popup glass" id="vr" hidden role="dialog" aria-labelledby="vrTitle">
+        <h2 id="vrTitle">Sony PS VR2</h2>
+        <p id="vrStatus">Проверяем подключение…</p>
+        <p id="psSetup">
+          Для игры на ПК с Windows нужны адаптер PS VR2 и SteamVR в режиме OpenXR. Откройте прогулку через
+          Chrome или Edge.
+        </p>
+        <button class="wide primary" id="enterXR" hidden>Войти в VR</button>
+        <button class="wide" id="checkXR">Проверить подключение</button>
+        <div id="vrRender">
+          <h3>Разрешение VR</h3>
+          <select id="vrQuality" aria-label="Масштаб VR">
+            <option value="100">100% · Полное разрешение</option>
+            <option value="125">125% · Максимум деталей</option>
+            <option value="80">80% · Экономия ресурсов</option>
+          </select>
+          <p id="vrScaleHint"></p>
+          <p id="vrResult" hidden></p>
+        </div>
+        <div id="xrControls">
+          <h3>Контроллеры Sense</h3>
+          <p>
+            Левый стик ведёт, правый поворачивает на 30°. Зажмите L2 или R2 и отпустите над бирюзовым
+            кольцом. L3 переносит к следующей точке. R1 зовёт или отпускает собаку. L1 меняет свет, R3
+            переключает разрешение.
+          </p>
+        </div>
+        <h3>Просмотр без гарнитуры</h3>
+        <label class="check"
+          ><input id="gyro" type="checkbox" checked />Поворот телефона для обзора</label
+        >
+        <button id="splitStart" class="wide">
+          <svg><use href="#i-vr" /></svg>Стереопара на экране
+        </button>
+      </section>
+    </main>
+    <div id="loading">
+      <div>
+        <svg viewBox="0 0 80 54" aria-hidden="true">
+          <path d="M3 44h74M13 52h54M8 28h7M65 28h7M40 1v8M15 9l6 6M65 9l-6 6M19 44a22 22 0 1 1 42 0" />
+        </svg>
+        <h1>Лето в Москве</h1>
+        <p id="status">Открываем квартиру</p>
+        <progress value="0" max="100"></progress
+        ><button id="retry" hidden class="wide">Попробовать снова</button>
+      </div>
+    </div>
+    <noscript>Для прогулки включите JavaScript.</noscript>
+    <script src="app/assets.js"></script>
+<script src="app/navigation.js"></script>
+<script src="app/dog.js"></script>
+<script src="app/dog_walk.js"></script>
+<script src="app/shaders.js"></script>
+<script src="app/renderer.js"></script>
+<script src="app/cpu.js"></script>
+<script src="app/sound.js"></script>
+<script src="app/vr.js"></script>
+<script src="app/looking.js"></script>
+<script src="app/controls.js"></script>
+<script src="app/main.js"></script>
+  </body>
+</html>

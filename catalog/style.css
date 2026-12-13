@@ -688,3 +688,22 @@ dialog li::marker {
 [hidden] {
   display: none !important;
 }
+
+.world[data-id="moscow_flat"]{--rim:#ffdf9d}
+.world[data-id="moscow_flat"] .view img{object-position:45% 61%}
+@media (min-width:1001px){
+  main:has(.worlds[data-count="3"]){width:min(1410px,100% - var(--edge) * 2)}
+  .worlds[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(15px,1.6vw,26px)}
+  .worlds[data-count="3"] .world{min-height:clamp(318px,30vw,431px)}
+  .worlds[data-count="3"] .caption{gap:12px;padding:clamp(17px,1.83vw,29px)}
+  .worlds[data-count="3"] h2{font-size:clamp(24px,2.26vw,35px)}
+  .worlds[data-count="3"] .caption p{font-size:clamp(14px,1.13vw,17px)}
+  .worlds[data-count="3"] .go{width:clamp(40px,3.74vw,54px);height:clamp(40px,3.74vw,54px)}
+}
+@media(min-width:761px) and (max-width:1000px){
+ .worlds[data-count="3"] .tile:last-child{grid-column:1/-1}
+ .worlds[data-count="3"] .world{min-height:304px}
+ .worlds[data-count="3"] .caption h2{font-size:26px}
+ .worlds[data-count="3"] .caption{padding:18px}
+ .worlds[data-count="3"] .go{width:40px;height:40px}
+}

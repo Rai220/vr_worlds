@@ -13,6 +13,16 @@ const worlds = [
     cpu: true,
   },
   {
+    id: "moscow_flat",
+    title: "Лето в Москве",
+    description: "Прогулка с собакой и вид на Москву с 19-го этажа",
+    cover: "catalog/moscow_flat.jpg",
+    alt: "Светлая собака в кухне-гостиной с угловыми окнами и летней панорамой Москвы",
+    tag: "Квартира",
+    icon: "home",
+    cpu: true,
+  },
+  {
     id: "ps_vr2_room",
     title: "VR-гостиная",
     description: "Большой экран, панорамы и американские горки",

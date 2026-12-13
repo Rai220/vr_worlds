@@ -117,7 +117,7 @@
       document.getElementById("help").showModal();
       return;
     }
-    const jump = mobile.matches || entries.length === 2 ? 1 : 2;
+    const jump = mobile.matches || entries.length === 2 || (entries.length === 3 && innerWidth > 1000) ? 1 : 2;
     const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: jump, ArrowUp: -jump }[e.key];
     if (delta) {
       e.preventDefault();
