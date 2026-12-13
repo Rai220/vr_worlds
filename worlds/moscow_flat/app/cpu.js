@@ -34,7 +34,7 @@ class HouseCPU {
         h = (buffer.height = pic.height);
       ctx.drawImage(pic, 0, 0);
       const slot =
-        index===data.maps.length+2?22:index < 10 ? index : index < data.maps.length ? index + 2 : index - (data.maps.length - 10);
+        index===data.maps.length+2?23:index < 10 ? index : index < data.maps.length ? index + 2 : index - (data.maps.length - 10);
       wasm.texture(slot, 0, put(ctx.getImageData(0, 0, w, h).data), w, h);
       if (index < data.maps.length)
         for (let l = 1; l < 5; l++) {

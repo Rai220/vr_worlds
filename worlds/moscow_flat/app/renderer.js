@@ -42,8 +42,11 @@ class HouseGPU {
     this.street=gl.createTexture();
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.street);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY,11,gl.RGBA8,1254,1254,6);
-    for(const [k,i] of [7,15,16,17,18,19].entries()){
+    // Store small printed artwork as another slice rather than using an
+    // extra sampler. The fragment shader already uses all 16 units.
+    const sheets = [7, 15, 16, 17, 18, 19, 20];
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY,11,gl.RGBA8,1254,1254,sheets.length);
+    for(const [k,i] of sheets.entries()){
       const im=data.images[i];
       if(im.width!==1254||im.height!==1254)throw Error("Размер карты фасада "+i);
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,k,1254,1254,1,gl.RGBA,gl.UNSIGNED_BYTE,im);
