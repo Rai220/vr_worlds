@@ -1226,3 +1226,77 @@ kbd.down {
     font-size: 12px;
   }
 }
+
+/* Only added to the web release: a standalone HTML has no parent site. */
+.brand .home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-right: 7px;
+  padding: 0 15px 0 12px;
+  color: var(--fg);
+  text-shadow: none;
+  font-size: 13px;
+  font-weight: 560;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.brand .home-link svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  color: inherit;
+  stroke-width: 1.8;
+  filter: none;
+}
+.brand .home-link:hover {
+  background: #35413c;
+}
+.brand .home-link:focus-visible {
+  outline: 2px solid var(--tone);
+  outline-offset: 3px;
+}
+.hiddenUI .home-link,
+.locked .home-link {
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (max-width: 1120px) {
+  .brand .home-link {
+    justify-content: center;
+    width: var(--b);
+    padding: 0;
+    margin: 0;
+  }
+  .home-link span {
+    display: none;
+  }
+}
+@media (max-width: 810px) {
+  .brand > svg {
+    display: none;
+  }
+}
+@media (max-width: 460px) {
+  .brand {
+    gap: 8px;
+  }
+  .brand .home-link {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 425px) {
+  header .brand {
+    margin: 0;
+  }
+  .home-link span {
+    display: inline;
+  }
+  .brand .home-link {
+    width: auto;
+    padding: 0 11px 0 9px;
+  }
+}
