@@ -10,6 +10,7 @@ let renderer,
   level,
   hero,
   rizzi,
+  baloo,
   raf = 0,
   last = 0,
   ready = false,
@@ -113,6 +114,26 @@ function changeCompanion(mode, close = true) {
     notify({ stroll: "Риззи гуляет сама", follow: "Риззи идёт к вам", wait: "Риззи подождёт здесь" }[mode]);
   }
 }
+function changeBear(mode, close = true) {
+  if (!baloo) return;
+  if (sky.hold) freeze();
+  baloo.setMode(mode);
+  for (const el of $$("[data-bear]")) {
+    const chosen = el.dataset.bear === mode;
+    el.classList.toggle("chosen", chosen);
+    el.setAttribute("aria-pressed", String(chosen));
+  }
+  $("#bState").textContent = {
+    stroll: "Балу гуляет по площади. На карте он отмечен жёлтой точкой.",
+    follow: "Балу подойдёт, поприветствует вас и отправится на прогулку вместе с вами.",
+    wait: "Балу останется здесь. Позовите его, когда будете готовы идти дальше.",
+  }[mode];
+  if (close) {
+    hideTips();
+    panel("");
+    notify({ stroll: "Балу гуляет сам", follow: "Балу идёт к вам", wait: "Балу подождёт здесь" }[mode]);
+  }
+}
 function configureWeather() {
   sky.intensity = +$("#snow").value * 0.02;
   sky.wind = +$("#wind").value * 0.03;
@@ -190,6 +211,7 @@ function teleport(i) {
   releaseAll();
   hero.jump(i);
   rizzi.arrive(hero, i);
+  baloo.arrive(hero, i);
   renderer.redrawPrints(sky.t);
   notify(startViews[i].title, 1400);
 }
@@ -268,6 +290,7 @@ function keydown(e) {
   else if (code === "KeyM") panel("map");
   else if (code === "KeyG") auto();
   else if (code === "KeyC") changeCompanion("follow");
+  else if (code === "KeyB") changeBear("follow");
   else if (code === "Slash" || e.key === "?") panel("help");
   else if (code === "Minus") scale(1.12);
   else if (code === "Equal") scale(0.89);
@@ -380,6 +403,9 @@ function wire() {
   vr.wire();
   $("#gyroSetting").hidden = !("DeviceOrientationEvent" in window) || !matchMedia("(pointer:coarse)").matches;
   $("#gyro").checked = !$("#gyroSetting").hidden;
+  $("#callBear").onclick = () => changeBear("follow");
+  $("#locateBear").onclick = () => panel("map");
+  for (const el of $$("[data-bear]")) el.onclick = () => changeBear(el.dataset.bear, false);
   $("#summon").onclick = () => changeCompanion("follow");
   $("#locateRizzi").onclick = () => panel("map");
   for (const el of $$("[data-companion]")) el.onclick = () => changeCompanion(el.dataset.companion, false);
@@ -595,6 +621,12 @@ function drawMap() {
     p.setLineDash([]);
     dots(...hero.target, 7, "#bf5838");
   }
+  if (baloo) {
+    dots(baloo.x, baloo.y, 12, "#fff");
+    dots(baloo.x, baloo.y, 9.3, "#814b12");
+    dots(baloo.x, baloo.y, 7, "#ffbd32");
+    label(baloo.x - 2.8, baloo.y - 3.1, "Балу", 18, "#8b4700", 690);
+  }
   if (rizzi) {
     dots(rizzi.x, rizzi.y, 12, "#fff");
     dots(rizzi.x, rizzi.y, 8.5, "#007b89");
@@ -680,6 +712,8 @@ function hud(t) {
     const title = where();
     if ($("#placename").textContent !== title) $("#placename").textContent = title;
   }
+  if (menu === "bear" && seen % 7 === 0)
+    $("#bDistance").textContent = baloo.dist(hero.x, hero.y).toFixed(1).replace(".", ",") + " м";
   if (menu === "friend" && seen % 7 === 0)
     $("#rDistance").textContent = rizzi.dist(hero.x, hero.y).toFixed(1).replace(".", ",") + " м";
   if (menu === "map" && t - lastMap > 51) {
@@ -709,8 +743,10 @@ function simulate(dt, t) {
   for (let i = 0; i < count; i++) {
     hero.update(dt / count);
     rizzi.update(dt / count, hero, sky);
+    baloo.update(dt / count, hero, sky);
   }
   rizzi.rig.pose(rizzi);
+  baloo.face(hero);
   sound.update(t * 0.001, sky, hero);
 }
 function frame(t) {
@@ -796,6 +832,9 @@ async function cpuSwitch() {
 function activate() {
   if (!rizzi) rizzi = new Companion(level, packData.rig);
   renderer.companion = rizzi;
+  if (!baloo) baloo = new Baloo(level, rizzi);
+  baloo.face(hero);
+  renderer.baloo = baloo;
   hero.sway = $("#sway").checked ? 0.76 : 0;
   fit();
   sky.update(0.01);
@@ -820,6 +859,7 @@ function activate() {
       },
       hero,
       rizzi,
+      baloo,
       vr,
       level,
       sky,

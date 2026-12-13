@@ -127,6 +127,7 @@ class StreetCPU {
     this.pos = this.reserve(80);
     this.motionCar = this.reserve(52);
     this.carData = new Float32Array(13);
+    if (pack.baloo) upload(7, 2560, 2560, await read("baloo", 2560, 2560), 6);
     if (pack.rig) {
       const rig = pack.rig;
       upload(6, 2048, 2048, await read("rizzi", 2048, 2048), 6);
@@ -299,6 +300,23 @@ class StreetCPU {
         this.actorPalette,
         rig.blink,
         this.posed,
+      );
+    }
+    const bear = this.baloo;
+    if (bear && this.onScreen(bear.x, bear.y, bear.z + 1.1, 1.48)) {
+      const [a, b, cx, cy] = bear.shadow;
+      c.contact(bear.x, bear.y, 0.92, 0.23);
+      c.contact(a, b, 0.28, 0.37);
+      c.contact(cx, cy, 0.28, 0.37);
+      c.paper(
+        bear.x,
+        bear.y,
+        bear.z - BALOO_BELOW,
+        bear.right[0] * BALOO_WIDTH,
+        bear.right[1] * BALOO_WIDTH,
+        BALOO_HEIGHT,
+        bear.cel,
+        bear.flip ? 1 : 0,
       );
     }
     c.decorations(this.nBalls, this.nLed, this.nGlints);

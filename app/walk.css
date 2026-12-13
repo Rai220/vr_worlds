@@ -907,26 +907,26 @@ kbd.down {
   align-items: center;
   margin-left: auto;
 }
-#rizziBtn {
+:is(#rizziBtn, #balooBtn) {
   height: 48px;
   padding: 0 18px;
 }
 #rizziBtn:not([aria-expanded="true"]) svg {
   color: #ffa997;
 }
-#rDistance {
+:is(#rDistance, #bDistance) {
   font-size: 13px;
   color: var(--muted);
   margin-left: auto;
   margin-right: 14px;
 }
-#friend .tabs {
+:is(#friend, #bear) .tabs {
   margin-bottom: 13px;
 }
-#friend .instructions {
+:is(#friend, #bear) .instructions {
   min-height: 39px;
 }
-#friend .labelled {
+:is(#friend, #bear) .labelled {
   margin: 15px auto 0;
 }
 #vrBtn {
@@ -945,7 +945,7 @@ kbd.down {
   margin-top: 18px;
 }
 #vr .action,
-#friend .action {
+:is(#friend, #bear) .action {
   width: 100%;
   height: 44px;
   background: var(--tone);
@@ -954,7 +954,7 @@ kbd.down {
   font-size: 14px;
 }
 #vr .action:hover,
-#friend .action:hover {
+:is(#friend, #bear) .action:hover {
   background: #eefac6;
 }
 #vr .row {
@@ -965,6 +965,7 @@ kbd.down {
 }
 #checkXR,
 #locateRizzi,
+#locateBear,
 #splitStart {
   color: var(--tone);
 }
@@ -1022,7 +1023,7 @@ kbd.down {
   #companions {
     gap: 6px;
   }
-  #rizziBtn {
+  :is(#rizziBtn, #balooBtn) {
     height: 43px;
     font-size: 12px;
     padding: 0 13px;
@@ -1103,4 +1104,57 @@ kbd.down {
 }
 [hidden] {
   display: none !important;
+}
+#people {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  pointer-events: auto;
+}
+#balooBtn:not([aria-expanded="true"]) svg {
+  color: #ffce67;
+}
+#bear .action {
+  background: #ffda83;
+  color: #392811;
+}
+#bear .action:hover {
+  background: #ffe6b4;
+}
+.hiddenUI #people {
+  pointer-events: none;
+}
+@media (max-width: 949px) and (min-width: 761px) {
+  #keys .wide,
+  #keys span:last-child,
+  #keys i:last-of-type {
+    display: none;
+  }
+  #people {
+    gap: 5px;
+  }
+  #people .glass {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 560px) {
+  #companions {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  #people {
+    gap: 6px;
+  }
+  #hint-touch {
+    bottom: calc(142px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 369px) {
+  #people .glass {
+    padding: 0 9px;
+    gap: 6px;
+  }
+  #people .glass svg {
+    width: 19px;
+  }
 }

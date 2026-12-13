@@ -156,9 +156,11 @@ class WinterVR {
         const aim = this.aim(e.frame, e.inputSource);
         if (aim?.valid) this.land(aim.hit);
       });
-      session.addEventListener("squeeze", () =>
-        changeCompanion(rizzi.mode === "follow" ? "stroll" : "follow", false),
-      );
+      session.addEventListener("squeeze", (event) => {
+        if (event.inputSource.handedness === "right")
+          changeBear(baloo.mode === "follow" ? "stroll" : "follow", false);
+        else changeCompanion(rizzi.mode === "follow" ? "stroll" : "follow", false);
+      });
       session.addEventListener("inputsourceschange", (e) => {
         for (const s of e.removed) this.activeRays.delete(s);
       });
@@ -256,6 +258,7 @@ class WinterVR {
         level.signed(x, y) > 0.41 &&
         floor < 0.39 &&
         rizzi.dist(x, y) > 0.8 &&
+        baloo.dist(x, y) > 1.08 &&
         level.visible(hero.x, hero.y, x, y, 0.315, false);
       break;
     }

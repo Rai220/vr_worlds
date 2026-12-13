@@ -378,6 +378,7 @@ class StreetGPU {
     this.center = [0, -9];
     this.prints = [];
     if (pack.rig) this.actor = new RizziGPU(this, pack.rig, await loadImage(pack.rizzi));
+    if (pack.baloo && pack.rig) this.bear = new BalooGPU(this, await loadImage(pack.baloo));
     this.setupUnits();
     progress(0.93);
     const err = g.getError();
@@ -587,6 +588,8 @@ class StreetGPU {
       u = this.use("ground");
     g.uniform4f(u.printMap, this.center[0], this.center[1], 55 / 768, 0);
     const r = this.companion;
+    if (this.baloo) g.uniform4fv(u.bearFeet, this.baloo.shadow);
+    else g.uniform4f(u.bearFeet, -300, -300, -300, -300);
     if (r) g.uniform4fv(u.soles, r.rig.soles);
     else g.uniform4f(u.soles, -300, -300, -300, -300);
     const tiles = this.tiles,
@@ -733,6 +736,8 @@ class StreetGPU {
   flakes() {
     const g = this.gl;
     g.bindFramebuffer(g.FRAMEBUFFER, this.effects);
+    // Keep the cel mask in the HDR target while adding foreground weather.
+    g.colorMask(true, true, true, false);
     g.disable(g.DEPTH_TEST);
     g.enable(g.BLEND);
     g.blendEquation(g.FUNC_ADD);
@@ -770,6 +775,7 @@ class StreetGPU {
       }
     }
     g.disable(g.BLEND);
+    g.colorMask(true, true, true, true);
   }
   post(target) {
     const g = this.gl;
@@ -842,6 +848,7 @@ class StreetGPU {
     this.structures();
     this.landscape();
     if (this.companion) this.actor.draw(this, this.companion);
+    if (this.baloo) this.bear.draw(this, this.baloo);
     if (target?.rays?.length) drawPointers(this, target.rays);
     if (this.ms) {
       g.bindFramebuffer(g.READ_FRAMEBUFFER, this.ms.fb);
