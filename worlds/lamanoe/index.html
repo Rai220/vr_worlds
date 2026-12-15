@@ -1,0 +1,148 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Ламаное · Полтавская область, 1990-е</title>
+<meta name="theme-color" content="#183024">
+<meta name="description" content="Летняя прогулка по усадьбе в Полтавской области 1990-х годов. Хата, сад и стежка к дороге.">
+<meta property="og:title" content="Ламаное · Полтавская область, 1990-е">
+<meta property="og:description" content="От крыльца через двор и сад к дороге. Прогулка в 3D и 54 вида усадьбы.">
+<meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://krestnikov.org/vr_worlds/worlds/lamanoe/">
+<meta property="og:image" content="https://krestnikov.org/vr_worlds/catalog/lamanoe.jpg">
+<link rel="canonical" href="https://krestnikov.org/vr_worlds/worlds/lamanoe/">
+<link rel="icon" href="../../catalog/planet.svg" type="image/svg+xml">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#18251f;color:#fff;font:15px system-ui;overflow:hidden}canvas{width:100%;height:100%;position:fixed;inset:0;touch-action:none;outline:none;cursor:grab}header,footer,aside,#joy,#help{position:fixed;z-index:2}header{left:0;right:0;top:0;padding:24px 3vw 58px;background:linear-gradient(#111a1da6,transparent);pointer-events:none;text-shadow:0 2px 8px #23271d66}h1{margin:0;font:normal 42px Georgia,serif;letter-spacing:-1px}small{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:#fff4d4}footer{left:0;right:0;bottom:0;text-align:center;padding:64px 0 22px;background:linear-gradient(transparent,#0b171aae);pointer-events:none}nav{display:inline-flex;gap:4px;background:#162621eb;padding:6px;border-radius:16px;box-shadow:0 5px 24px #0002;max-width:97vw;pointer-events:auto;flex-wrap:wrap;justify-content:center}button,select{font:500 14px system-ui;color:inherit;border:0;background:#ffffff10;border-radius:10px;padding:11px 14px;cursor:pointer}select{background:#f7edd6;color:#303c31}button:hover,button.on{background:#f2d797;color:#1e332b}button:focus-visible,select:focus-visible{outline:3px solid #efb445}#hint{font-size:13px;margin:12px 0 0;text-shadow:0 1px 3px #000}aside{right:3%;top:4%;background:#f7efdd;color:#2d392d;max-width:min(40vw,530px);padding:9px;border-radius:6px;box-shadow:0 5px 24px #122a}img{width:100%;display:block;margin-bottom:7px}#joy{display:none;bottom:155px;left:22px;width:102px;height:102px;background:#ffffff35;border:1px solid #fff9;border-radius:50%;touch-action:none}#joy i{position:absolute;left:30px;top:30px;width:40px;height:40px;border-radius:50%;background:#fff9}#help{top:4%;right:3%;background:#17261ff5;border-radius:18px;padding:22px;width:min(390px,94vw);line-height:1.55}#help h2{margin:0;font:26px Georgia}#help p{margin:10px 0}#help button{background:#f7edd6;color:#252d28} [hidden]{display:none!important}
+@media(pointer:coarse){#joy{display:block}#hint{display:none}}@media(max-width:660px){h1{font-size:30px}small{font-size:9px}button,select{padding:9px 11px;font-size:13px}footer{padding-bottom:12px}aside{top:90px;max-width:62vw;font-size:12px}#hint{font-size:11px}header{padding-top:14px}nav{max-width:350px}}
+@media(max-width:900px){#joy{bottom:163px}nav{max-width:95vw}button,select{padding:9px;font-size:13px}#places{max-width:50vw}}@media(max-height:520px){#joy{bottom:96px}#help{max-height:90vh;overflow:auto}}
+#help{max-height:90vh;overflow-y:auto}#sphere.on{background:#eacf92;color:#1c342c}#status{display:block;font-size:13px;margin-top:4px}
+@media(max-width:600px){#joy{bottom:150px;width:102px}#status{max-width:95vw;font-size:12px}nav{max-width:97vw}#places{width:auto;max-width:54vw}#pause{font-size:12px}header{padding-bottom:12px}}
+@media(max-width:370px){#joy{bottom:176px}}
+@media(max-height:480px){#joy{bottom:94px;transform:scale(.8);transform-origin:0 100%}header{padding:6px 12px 20px}h1{font-size:23px}#status{margin:0}small{font-size:9px}}
+#browse{position:fixed;top:26px;right:3vw;display:flex;gap:10px;align-items:center;z-index:2;background:#192e24e8;color:#fff5df;border-radius:40px;padding:12px 20px;border:1px solid #fff4;box-shadow:0 2px 16px #0002}
+#browse:hover{background:#2e4839}#browse svg{width:18px;height:18px}
+#album{width:min(1270px,96vw);padding:0;border:none;border-radius:19px;background:#f6f2e9;color:#193829;max-height:93dvh;overflow:auto;box-shadow:0 30px 100px #0004;scrollbar-color:#a89c83 #f6f2e9}
+#album::backdrop{background:#0f1f1bc9}
+#album .bar{position:sticky;top:0;z-index:2;background:#f6f2e9fa;padding:21px 32px;display:flex;align-items:center;gap:18px;border-bottom:1px solid #19382920}
+#album .bar h2{font:normal 32px Georgia;margin:0 auto 0 0}
+#album .bar button,#single button{background:#203d30;color:#fff5df}
+#album .bar button:hover,#single button:hover{background:#40634d}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:19px 16px;padding:0 32px 39px}
+#grid h3{grid-column:1/-1;font:normal 25px Georgia;margin:28px 0 1px}
+#grid button{padding:0;text-align:left;background:none;overflow:hidden;border-radius:8px;align-self:start;scroll-margin:110px 0 36px}
+#grid button:hover{background:#e9e2d2}
+#grid img{border-radius:8px;aspect-ratio:16/9;object-fit:cover;margin:0}
+#grid span{display:flex;align-items:baseline;gap:9px;padding:8px 4px}
+#grid small{color:#886936;font:600 11px system-ui}
+#single{background:#14251d;color:#f5efdb}
+#single #still{height:min(68dvh,67vw);object-fit:contain;margin:0;touch-action:pan-y}
+#single .controls{display:flex;align-items:center;gap:12px;padding:13px 24px;justify-content:center}
+#single #see{background:#f6db9f;color:#16392a;margin-left:auto}
+#caption{font:normal 22px Georgia}#album.full .bar{padding:12px 25px}
+@media(max-width:890px){#grid{grid-template-columns:repeat(3,1fr);gap:14px 10px;padding:0 15px 25px}#album .bar{padding:14px 16px;gap:9px}#browse{top:14px;padding:10px 15px}#album .bar h2{font-size:24px}#caption{font-size:18px}}
+@media(max-width:630px){#grid{grid-template-columns:repeat(2,1fr)}#grid span{font-size:12px}#grid h3{margin:19px 0 0;font-size:21px}#browse{top:6px;padding:7px 11px;gap:5px;font-size:12px}#browse svg{width:15px;height:15px}#album .bar h2{font-size:21px}#album.full .bar h2{display:none}#album.full .bar{justify-content:space-between}#single .controls{padding:12px;gap:8px;flex-wrap:wrap}#caption{width:100%;text-align:center}#single #still{height:55dvh}#status{max-width:85vw;font-size:11px}header small{letter-spacing:1px}}
+@media(max-height:460px){#album.full .bar{padding:4px 12px}#single #still{height:58dvh}#single .controls{padding:5px 12px}#browse{padding:7px 12px;top:8px}}
+
+#memory{position:fixed;z-index:4;top:86px;right:3vw;background:#f9f4e8;padding:8px;border-radius:12px;box-shadow:0 6px 34px #09140b5c,0 0 0 1px #1728191a;width:clamp(226px,23vw,348px);max-width:none;color:#20362a}
+#memory button,#negative button{color:inherit}
+#openShot{padding:0;width:100%;display:block;position:relative;background:#e8e0cf;border-radius:6px;overflow:hidden;cursor:zoom-in}
+#memory img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;margin:0}
+#openShot:not(:disabled):after{content:'⤢';font-size:19px;line-height:1;position:absolute;padding:4px 6px;border-radius:6px;bottom:6px;right:6px;color:white;background:#0b151cb8}
+#memoryHead{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:0 1px 6px 5px}
+#memoryTitle{font:normal clamp(16px,1.37vw,20px)/1.08 Georgia,serif}
+#memory #dismissShot{background:#1a301910;padding:0;min-width:28px;height:28px;font:20px Georgia;color:#274632}
+#memory #dismissShot:hover,#memoryFoot button:hover{background:#e5d4ad}
+#memoryFoot{display:flex;justify-content:space-between;align-items:center;padding:7px 1px 0 5px;gap:4px}
+#memoryFoot #stamp,#memoryFoot #pager{font:500 12px/1.15 system-ui;font-variant-numeric:tabular-nums}
+#memoryFoot button{padding:3px 8px;font-size:17px;line-height:21px;background:#172c1610}
+#memoryFoot #pager{color:#6e5130}#stamp{flex:1}#noDirect{padding:7px 5px}
+#negative{padding:0;width:min(960px,94vw);max-height:94dvh;overflow:auto;border:0;border-radius:16px;background:#f6f2e9;color:#1e392a}
+#negative::backdrop{background:#0c130ed9}
+#negative .line{display:flex;gap:12px;align-items:center;padding:14px 20px;flex-wrap:wrap}
+#negative #largeTitle{font:normal 25px Georgia;margin-right:auto}#negative #largeStamp{font:500 15px system-ui}
+#negative #largePhoto{background:#111812;object-fit:contain;height:min(60dvh,72vw);margin:0;touch-action:pan-y}
+#negative button{background:#263e2e;color:#fff5df;padding:9px 14px}
+#remark{margin:0 20px 17px;font-size:14px}#remark:empty{display:none}
+#negative label{margin-left:auto}
+#autoArchive,#enlargedAuto{accent-color:#456d45}
+@media(max-width:700px){
+ #memory{top:107px;width:clamp(168px,46vw,225px);right:10px;padding:6px}
+ #memoryTitle{font-size:15px}#memoryFoot #stamp,#memoryFoot #pager{font-size:11px}
+ #memoryHead{padding:0 0 4px 2px}#memoryFoot{padding:4px 0 0 2px}
+ #memoryFoot button{padding:2px 7px}#memoryFoot #pager{display:none}
+ #negative .line{gap:8px;padding:11px}#negative #largeTitle{font-size:20px}#negative #largeStamp{font-size:13px;order:3;width:100%}
+ #negative label{font-size:13px;margin-left:0}
+}
+@media(max-height:575px){#memory{top:57px;width:min(22vw,190px);min-width:164px;padding:5px}#memory img{max-height:34vh}#memoryTitle{font-size:14px}#memoryFoot #pager{display:none}#memoryFoot #stamp{font-size:10px}#memoryFoot button{padding:1px 7px}#memoryHead,#memoryFoot{padding:2px}#negative .line{padding:6px 12px}#negative #largePhoto{height:53dvh}#negative #largeTitle{font-size:17px}}
+
+#ref.autoOn:before{content:'';display:inline-block;width:6px;height:6px;vertical-align:.15em;border-radius:50%;margin-right:6px;background:#9ad7a7}
+#ref.autoOn:is(.on,:hover):before{background:#245440}
+#negative #largePhoto{max-height:63dvh;user-select:none}
+
+body{margin:0}
+.home-link{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;margin:0 0 14px;background:#172c22e6;color:#fff9e7;border:1px solid #ffffff50;border-radius:30px;text-decoration:none;font:500 14px system-ui;pointer-events:auto;box-shadow:0 1px 10px #14201422}
+.home-link:hover{background:#30493c}.home-link:focus-visible{outline:3px solid #ffd580}
+.home-link svg{width:15px;height:15px}
+header{padding-top:max(env(safe-area-inset-top),24px)}
+header small{display:block}
+header #status{margin-top:2px}
+#info{min-width:39px}
+#help{z-index:6;box-shadow:0 4px 44px #141f198f}
+#help details{border-block:1px solid #ffffff40;padding:10px 0;margin:12px 0}
+#help summary{cursor:pointer;font-weight:600}
+#localFile{width:100%;font:inherit;font-size:13px}
+#localFile::file-selector-button{background:#e7cf9d;color:#1a382a;border:0;border-radius:7px;font-weight:600;padding:9px;cursor:pointer}
+#localMessage{font-size:13px;color:#ffe0a9}
+#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=7bbbb0dbd6fd) center center/cover;z-index:7}
+#loading section{margin:32px 0 9vh;width:min(412px,87vw);padding:20px 24px;border:1px solid #fbf5de47;border-radius:17px;box-shadow:0 8px 32px #0002;background:#162a20ea;text-align:left}
+#arrival{font:normal 31px Georgia,serif;letter-spacing:-.3px}
+#loading section div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#download{font-size:14px;color:#fff1c7;font-variant-numeric:tabular-nums}
+#loading progress{width:100%;appearance:none;border:0;margin-top:12px;background:#ffffff32;display:block;height:5px;accent-color:#f7d493;border-radius:6px}
+progress::-webkit-progress-bar{background:none}
+progress::-webkit-progress-value{background:#f7d493;border-radius:6px}
+progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
+#retry{margin-top:12px;color:#1e382a;background:#f7d493}
+.starting header{z-index:8;background:none}.starting :is(footer,#browse,#joy,canvas,header small,header h1,#status){visibility:hidden;pointer-events:none}
+
+@media (max-width:700px),(max-height:530px){
+ header{padding:10px 3vw 32px}
+ .home-link{padding:6px 11px;margin-bottom:7px;font-size:13px}
+ header small{font-size:9px;letter-spacing:1.2px}
+ #browse{top:10px}
+ #memory{top:124px}
+}
+@media(max-height:530px){
+ header small{display:none}
+ #memory{top:50px}
+ #help{padding:15px;font-size:14px}
+}
+@media(max-width:385px){#joy{bottom:168px}#places{max-width:49vw}}
+
+</style>
+<body class="starting" aria-busy="true">
+<section id="loading" role="status" aria-live="polite"><section><div><span id="arrival">Ламаное</span><span id="download">Загрузка…</span></div>
+<progress id="meter" value="0" max="100" aria-label="Загрузка прогулки"></progress><button type="button" id="retry" hidden>Повторить</button>
+<noscript>Для прогулки включите JavaScript.</noscript></section></section>
+<canvas id="world" aria-label="Трёхмерная прогулка" tabindex="0"></canvas>
+<header><a class="home-link" href="../../" title="Вернуться к выбору миров"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Миры</a><small>Полтавская область · 1990-е</small><h1>Ламаное</h1><span id="status">Подготовка прогулки…</span></header>
+<footer><nav><button id="prev" aria-label="Предыдущий вид">←</button><select id="places" aria-label="Точка обзора"></select><button id="next" aria-label="Следующий вид">→</button><button id="sphere" title="Панорама из Blender">360°</button><button id="ref" hidden>Архив</button><button id="plan">План</button><button id="tour">К дороге</button><button id="pause">Пауза птиц</button><button id="vr" hidden>VR</button><button id="info" aria-label="Справка">?</button></nav><div id="hint">WASD — идти　·　Клик — обзор　·　Esc — курсор　·　K — к столу　·　H — скрыть меню</div></footer>
+<div id="joy"><i></i></div><aside id="memory" hidden aria-label="Семейный архив">
+<div id="memoryHead"><span id="memoryTitle"></span><button id="dismissShot" title="Скрыть до следующего места" aria-label="Скрыть этот кадр">×</button></div>
+<button id="openShot" title="Увеличить · F"><img id="photo"></button><div id="noDirect" hidden></div>
+<div id="memoryFoot"><span id="stamp"></span><button data-shift="-1" aria-label="Предыдущий снимок">‹</button><span id="pager"></span><button data-shift="1" aria-label="Следующий снимок">›</button></div></aside>
+<dialog id="negative" aria-labelledby="largeTitle">
+<div class="line"><span id="largeTitle"></span><span id="largeStamp"></span><button id="shut">Закрыть</button></div>
+<img id="largePhoto" alt="" draggable="false">
+<div class="line"><button data-shift="-1" aria-label="Предыдущий снимок">←</button><span id="counter"></span><button data-shift="1" aria-label="Следующий снимок">→</button><label><input type="checkbox" id="enlargedAuto" data-auto> При подходе</label></div><p id="remark"></p>
+</dialog>
+<section id="help" hidden><h2>Ламаное · лето в селе</h2><p>От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. P — остановить или оживить птиц. У кухни растёт «Белый налив». Сетчатые ограды за сараем разделяют кур и клубнику. Границы, расстояния и скрытые стороны условны.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>«План» покажет хату или двор сверху. Щёлкните по свободному месту для переноса. «Назад» сохранит вашу позицию и направление взгляда.</p>
+<details id="localDetails"><summary>Личные снимки</summary>
+<p id="localPicker">Если у вас есть автономная версия, выберите её HTML-файл. Снимки откроются только в этой вкладке, без отправки на сайт.<br><input type="file" accept=".html,text/html" id="localFile" aria-label="Автономная прогулка"></p>
+<p id="localMessage" role="status"></p><div id="localOptions" hidden>
+<p>Архивный снимок появляется при подходе. Щёлкните по нему или нажмите F для увеличения, листайте стрелками. «Архив» открывает и скрывает карточку. Зелёная точка означает, что автопоказ включён. На плане эта кнопка открывает рисунок семьи. В шлеме нажмите боковую кнопку захвата, чтобы отключить или вернуть снимки. </p><p><label><input id="autoArchive" type="checkbox" data-auto> Показывать кадры при подходе · B</label></p><button id="forget">Отключить и перезагрузить</button></div></details><label>Масштаб VR <select id="quality"><option>100</option><option>125</option><option>80</option></select> %</label><p id="resolution"></p><button id="ok">Понятно</button></section>
+<button id="browse"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1"/><rect x="12" y="1" width="7" height="7" rx="1"/><rect x="1" y="12" width="7" height="7" rx="1"/><rect x="12" y="12" width="7" height="7" rx="1"/></svg>Альбом</button>
+<dialog id="album" aria-labelledby="albumTitle">
+<div class="bar"><h2 id="albumTitle">Ламаное · 54 вида</h2><button id="back" hidden>← Все виды</button><button id="dismiss">Закрыть</button></div>
+<div id="grid"></div>
+<div id="single" hidden><img alt="Реконструкция" id="still" draggable="false"><div class="controls"><span id="caption"></span><button id="earlier" aria-label="Предыдущий кадр">←</button><button id="later" aria-label="Следующий кадр">→</button><button id="see">Встать здесь</button><button id="see360">360°</button></div></div></dialog>
+<script src="app.js?v=79c4b38f8815"></script>
+</body></html>

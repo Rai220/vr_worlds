@@ -33,4 +33,14 @@ const worlds = [
     url: "https://krestnikov.org/ps_vr2_room/",
     webgl2: true,
   },
+  {
+    id: "lamanoe",
+    title: "Ламаное",
+    description: "Хата, сад и стежка к дороге в 1990-е",
+    cover: "catalog/lamanoe.jpg",
+    alt: "Хата с открытой дверью и бельём на верёвке в солнечном дворе",
+    tag: "Полтавская область",
+    icon: "home",
+    cpu: true,
+  },
 ];

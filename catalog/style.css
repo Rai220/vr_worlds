@@ -707,3 +707,27 @@ dialog li::marker {
  .worlds[data-count="3"] .caption{padding:18px}
  .worlds[data-count="3"] .go{width:40px;height:40px}
 }
+
+
+/* Two rows for four worlds, with a wide crop of the house. */
+.world[data-id="lamanoe"] { --rim: #ffdea0; }
+.world[data-id="lamanoe"] .view img { object-position: 50% 53%; }
+@media (min-width: 761px) {
+  main:has(.worlds[data-count="4"]) {
+    padding-top: clamp(15px, 2.2vh, 46px);
+    padding-bottom: 30px;
+    width: min(1160px, 100% - 2 * var(--edge));
+  }
+  main:has(.worlds[data-count="4"]) .heading { margin-bottom: clamp(20px, 3vh, 35px); }
+  main:has(.worlds[data-count="4"]) h1 { font-size: clamp(40px, 5.6vh, 68px); }
+  .worlds[data-count="4"] { gap: clamp(16px, 2.4vh, 28px); }
+  .worlds[data-count="4"] .world { min-height: clamp(248px, 31vh, 355px); }
+  .worlds[data-count="4"] .caption { padding: clamp(15px, 1.55vw, 24px); gap: 12px; }
+  .worlds[data-count="4"] .caption h2 { font-size: clamp(25px, 2.16vw, 34px); }
+  .worlds[data-count="4"] .caption p { font-size: clamp(14px, 1.1vw, 17px); }
+  .worlds[data-count="4"] .go { width: 43px; height: 43px; }
+  .worlds[data-count="4"] .view img { height: 89%; }
+  .worlds[data-count="4"] .view:after {
+    background: linear-gradient(180deg, #080e1c24, transparent 38%, #080f1b24 49%, #091222da 72%, #0b1220 90%);
+  }
+}
