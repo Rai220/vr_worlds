@@ -239,7 +239,7 @@ class StreetGPU {
     const g = this.gl;
     if (!this.aniso) return;
     const n = Math.min(active ? 8 : 4, g.getParameter(this.aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT));
-    for (const name of ["walls", "photos", "detail", "costume", "baloo"]) {
+    for (const name of ["walls", "photos", "detail"]) {
       if (!this.textures[name]) continue;
       this.bind(11, name);
       g.texParameterf(g.TEXTURE_2D, this.aniso.TEXTURE_MAX_ANISOTROPY_EXT, n);
@@ -387,8 +387,6 @@ class StreetGPU {
     this.tex("footprints", 768, 768, g.RGBA8, g.UNSIGNED_BYTE, this.tracks, { mips: true });
     this.center = [0, -9];
     this.prints = [];
-    if (pack.rig) this.actor = new RizziGPU(this, pack.rig, await loadImage(pack.rizzi));
-    if (pack.baloo && pack.rig) this.bear = new BalooGPU(this, await loadImage(pack.baloo));
     this.setupUnits();
     progress(0.93);
     const err = g.getError();
@@ -597,11 +595,6 @@ class StreetGPU {
     const g = this.gl,
       u = this.use("ground");
     g.uniform4f(u.printMap, this.center[0], this.center[1], 55 / 768, 0);
-    const r = this.companion;
-    if (this.baloo) g.uniform4fv(u.bearFeet, this.baloo.shadow);
-    else g.uniform4f(u.bearFeet, -300, -300, -300, -300);
-    if (r) g.uniform4fv(u.soles, r.rig.soles);
-    else g.uniform4f(u.soles, -300, -300, -300, -300);
     const tiles = this.tiles,
       ratio = this.fxScale;
     for (let t of tiles) t.batches = 0;
@@ -858,8 +851,6 @@ class StreetGPU {
     this.ground();
     this.structures();
     this.landscape();
-    if (this.companion) this.actor.draw(this, this.companion);
-    if (this.baloo) this.bear.draw(this, this.baloo);
     if (target?.rays?.length) drawPointers(this, target.rays);
     if (this.ms) {
       g.bindFramebuffer(g.READ_FRAMEBUFFER, this.ms.fb);

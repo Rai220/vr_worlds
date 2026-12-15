@@ -90,7 +90,7 @@ class Ambience {
     set(road.gain.gain, 0.039 + 0.068 * far * (1 + Math.cos(w.t * 0.62)));
     set(road.filter.frequency, 69 + far * 57);
   }
-  step(fast, side, height, volume = 1, balance = side * 0.22) {
+  step(fast, side, height) {
     if (!this.enabled || !this.ctx) return;
     const ctx = this.ctx,
       t = ctx.currentTime;
@@ -105,9 +105,9 @@ class Ambience {
       shape.frequency.value = freq;
       shape.Q.value = 0.49;
       env.gain.setValueAtTime(0.0001, t + delay);
-      env.gain.exponentialRampToValueAtTime(Math.max(0.0001, level * volume), t + delay + 0.018);
+      env.gain.exponentialRampToValueAtTime(level, t + delay + 0.018);
       env.gain.exponentialRampToValueAtTime(0.0001, t + duration + delay);
-      pan.pan.value = clamp(balance, -1, 1);
+      pan.pan.value = side * 0.22;
       src.connect(shape);
       shape.connect(env);
       env.connect(pan);

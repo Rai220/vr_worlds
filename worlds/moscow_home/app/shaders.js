@@ -199,7 +199,7 @@ void main(){
   const terrainFS = `
 in vec3 wp;out vec4 frag;
 uniform sampler2D footprints;
-uniform vec4 printMap,soles,bearFeet;
+uniform vec4 printMap;
 float track(vec2 u,float i){
  vec2 f=fract(u);
  return textureGrad(detail,vec2((i+.002+f.x*.996)/3.,1.-f.y),dFdx(u)*vec2(.333,-1.),dFdy(u)*vec2(.333,-1.)).r;
@@ -245,15 +245,6 @@ void main(){
   shade+=envC*clamp((.016+rim*.32)*(.23+cover*1.3),0.,.44);
   float sparkle=hash2(floor(p*631.81));
   shade+=max(0.,(sparkle-.996)*110.)*lamp*sat(1.-d*.13);
- }
- vec2 a=p-soles.xy, b=p-soles.zw, s=.5*(a+b);
- if(dot(s,s)<2.){
-  float shadow=.42*exp(-42.*min(dot(a,a),dot(b,b)))+.33*exp(-4.4*dot(s,s));
-  shade*=1.-shadow;
- }
- vec2 f1=p-bearFeet.xy, f2=p-bearFeet.zw, mid=.5*(f1+f2);
- if(dot(mid,mid)<3.){
-  shade*=1.-.45*exp(-33.*min(dot(f1,f1),dot(f2,f2)))-.30*exp(-3.3*dot(mid,mid));
  }
  frag=vec4(mist(shade,d),1.);
 }

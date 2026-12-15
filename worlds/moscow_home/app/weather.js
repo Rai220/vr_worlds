@@ -153,8 +153,7 @@ vec3 agx(vec3 c){
 float lum(vec3 c){return dot(c,vec3(.213,.715,.072));}
 void main(){
  vec2 step0=1./resolution;
- vec4 tapped=texture(raw,fuv);
- vec3 center=tapped.rgb;
+ vec3 center=texture(raw,fuv).rgb;
  // Edge-adaptive spatial filtering for the slim handrails and window frames.
  vec3 a=texture(raw,fuv+step0*vec2(-.91,-.91)).rgb;
  vec3 b=texture(raw,fuv+step0*vec2(.91,-.91)).rgb;
@@ -169,8 +168,7 @@ void main(){
  col+=g*bloom;
  vec2 delta=fuv-.5;
  col*=1.02-.167*dot(delta,delta);
- // Preserve deliberately flat sRGB artwork through the scene's film transform.
- vec3 outColor=mix(clamp(mix(center,along,.38*k),0.,1.),agx(col*exposure),tapped.a);
+ vec3 outColor=agx(col*exposure);
  float grain=(hash2(gl_FragCoord.xy)-.5)*.0093*(1.-headset);
  frag=vec4(outColor+grain,1.);
 }

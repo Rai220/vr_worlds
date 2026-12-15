@@ -665,7 +665,6 @@ kbd.down {
   opacity: 0;
   pointer-events: none;
 }
-.hiddenUI #companions,
 .hiddenUI header button,
 .hiddenUI footer button,
 .locked header button {
@@ -900,35 +899,6 @@ kbd.down {
   }
 }
 
-#companions {
-  pointer-events: auto;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-left: auto;
-}
-:is(#rizziBtn, #balooBtn) {
-  height: 48px;
-  padding: 0 18px;
-}
-#rizziBtn:not([aria-expanded="true"]) svg {
-  color: #ffa997;
-}
-:is(#rDistance, #bDistance) {
-  font-size: 13px;
-  color: var(--muted);
-  margin-left: auto;
-  margin-right: 14px;
-}
-:is(#friend, #bear) .tabs {
-  margin-bottom: 13px;
-}
-:is(#friend, #bear) .instructions {
-  min-height: 39px;
-}
-:is(#friend, #bear) .labelled {
-  margin: 15px auto 0;
-}
 #vrBtn {
   font-weight: 680;
   letter-spacing: 0.04em;
@@ -944,8 +914,7 @@ kbd.down {
 #vr .stereo {
   margin-top: 18px;
 }
-#vr .action,
-:is(#friend, #bear) .action {
+#vr .action {
   width: 100%;
   height: 44px;
   background: var(--tone);
@@ -953,8 +922,7 @@ kbd.down {
   border-radius: 60px;
   font-size: 14px;
 }
-#vr .action:hover,
-:is(#friend, #bear) .action:hover {
+#vr .action:hover {
   background: #eefac6;
 }
 #vr .row {
@@ -964,8 +932,6 @@ kbd.down {
   flex: none;
 }
 #checkXR,
-#locateRizzi,
-#locateBear,
 #splitStart {
   color: var(--tone);
 }
@@ -1020,25 +986,6 @@ kbd.down {
   nav #vrBtn span {
     display: inline;
   }
-  #companions {
-    gap: 6px;
-  }
-  :is(#rizziBtn, #balooBtn) {
-    height: 43px;
-    font-size: 12px;
-    padding: 0 13px;
-  }
-}
-@media (min-width: 761px) and (max-width: 890px) {
-  #keys {
-    gap: 5px;
-    font-size: 11px;
-    padding: 0 12px;
-  }
-  footer #auto {
-    padding: 0 10px;
-    gap: 5px;
-  }
 }
 @media (max-width: 670px) {
   nav #vrBtn {
@@ -1078,13 +1025,6 @@ kbd.down {
   nav #vrBtn span {
     display: inline;
   }
-  #companions {
-    flex-direction: column;
-    align-items: flex-end;
-  }
-  #hint-touch {
-    bottom: calc(142px + env(safe-area-inset-bottom));
-  }
 }
 @media (min-width: 426px) and (max-width: 550px) {
   .brand .eyebrow {
@@ -1105,60 +1045,6 @@ kbd.down {
 [hidden] {
   display: none !important;
 }
-#people {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  pointer-events: auto;
-}
-#balooBtn:not([aria-expanded="true"]) svg {
-  color: #ffce67;
-}
-#bear .action {
-  background: #ffda83;
-  color: #392811;
-}
-#bear .action:hover {
-  background: #ffe6b4;
-}
-.hiddenUI #people {
-  pointer-events: none;
-}
-@media (max-width: 949px) and (min-width: 761px) {
-  #keys .wide,
-  #keys span:last-child,
-  #keys i:last-of-type {
-    display: none;
-  }
-  #people {
-    gap: 5px;
-  }
-  #people .glass {
-    padding: 0 12px;
-  }
-}
-@media (max-width: 560px) {
-  #companions {
-    flex-direction: column;
-    align-items: flex-end;
-  }
-  #people {
-    gap: 6px;
-  }
-  #hint-touch {
-    bottom: calc(142px + env(safe-area-inset-bottom));
-  }
-}
-@media (max-width: 369px) {
-  #people .glass {
-    padding: 0 9px;
-    gap: 6px;
-  }
-  #people .glass svg {
-    width: 19px;
-  }
-}
-
 #psSetup a {
   color: var(--tone);
   font-size: 13px;

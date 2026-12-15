@@ -127,15 +127,6 @@ class StreetCPU {
     this.pos = this.reserve(80);
     this.motionCar = this.reserve(52);
     this.carData = new Float32Array(13);
-    if (pack.baloo) upload(7, 2560, 2560, await read("baloo", 2560, 2560), 6);
-    if (pack.rig) {
-      const rig = pack.rig;
-      upload(6, 2048, 2048, await read("rizzi", 2048, 2048), 6);
-      this.actorData = this.push(rig.vertices);
-      this.actorIndices = this.push(rig.indices);
-      this.actorPalette = this.reserve(rig.palette.byteLength);
-      this.posed = this.reserve(24 * rig.n);
-    }
     this.canvasStart = this.end;
     ctx.width = ctx.height = 1;
     progress(0.95);
@@ -283,41 +274,6 @@ class StreetCPU {
         this.info.keys[forward ? "paint8" : "paint2"],
       ]);
       c.draw(o.first, o.count, this.motionCar, this.info.keys.paint0, 1);
-    }
-    const r = this.companion;
-    if (r && this.onScreen(r.x, r.y, r.z + 0.87, 1.24)) {
-      const rig = r.rig,
-        feet = rig.soles;
-      new Float32Array(c.memory.buffer, this.actorPalette, rig.palette.length).set(rig.palette);
-      c.contact(r.x, r.y, 0.75, 0.21);
-      c.contact(feet[0], feet[1], 0.23, 0.38);
-      c.contact(feet[2], feet[3], 0.23, 0.38);
-      c.actor(
-        this.actorData,
-        this.actorIndices,
-        rig.n,
-        rig.indexCount,
-        this.actorPalette,
-        rig.blink,
-        this.posed,
-      );
-    }
-    const bear = this.baloo;
-    if (bear && this.onScreen(bear.x, bear.y, bear.z + 1.1, 1.48)) {
-      const [a, b, cx, cy] = bear.shadow;
-      c.contact(bear.x, bear.y, 0.92, 0.23);
-      c.contact(a, b, 0.28, 0.37);
-      c.contact(cx, cy, 0.28, 0.37);
-      c.paper(
-        bear.x,
-        bear.y,
-        bear.z - BALOO_BELOW,
-        bear.right[0] * BALOO_WIDTH,
-        bear.right[1] * BALOO_WIDTH,
-        BALOO_HEIGHT,
-        bear.cel,
-        bear.flip ? 1 : 0,
-      );
     }
     c.decorations(this.nBalls, this.nLed, this.nGlints);
     if (w.snow > 0.004) c.snowfall();

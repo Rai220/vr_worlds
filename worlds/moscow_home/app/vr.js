@@ -203,11 +203,6 @@ class WinterVR {
         const aim = this.aim(e.frame, e.inputSource);
         if (aim?.valid) this.land(aim.hit);
       });
-      session.addEventListener("squeeze", (event) => {
-        if (event.inputSource.handedness === "right")
-          changeBear(baloo.mode === "follow" ? "stroll" : "follow", false);
-        else changeCompanion(rizzi.mode === "follow" ? "stroll" : "follow", false);
-      });
       session.addEventListener("inputsourceschange", (e) => {
         for (const s of e.removed) this.activeRays.delete(s);
       });
@@ -318,8 +313,6 @@ class WinterVR {
       ray.valid =
         level.signed(x, y) > 0.41 &&
         floor < 0.39 &&
-        rizzi.dist(x, y) > 0.8 &&
-        baloo.dist(x, y) > 1.08 &&
         level.visible(hero.x, hero.y, x, y, 0.315, false);
       break;
     }
@@ -350,7 +343,7 @@ class WinterVR {
         if (Math.abs(ax) >= Math.abs(ay)) turn = ax;
       } else if (src.handedness === "left") move = [0.74 * dead(ax), 0.74 * dead(ay)];
       // Sense lower faces are Cross and Square, upper faces Circle and Triangle.
-      // As in the room, act once per rising edge. Triggers/grips use WebXR events.
+      // As in the room, act once per rising edge. Triggers use WebXR events.
       if (gp.mapping === "xr-standard" && gp.buttons.length >= 4) {
         const down =
           (gp.buttons[4]?.pressed ? 1 : 0) |
