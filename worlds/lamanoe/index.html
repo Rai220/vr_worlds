@@ -91,7 +91,7 @@ header #status{margin-top:2px}
 #localFile{width:100%;font:inherit;font-size:13px}
 #localFile::file-selector-button{background:#e7cf9d;color:#1a382a;border:0;border-radius:7px;font-weight:600;padding:9px;cursor:pointer}
 #localMessage{font-size:13px;color:#ffe0a9}
-#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=7bbbb0dbd6fd) center center/cover;z-index:7}
+#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=7a3f5e4e8bf6) center center/cover;z-index:7}
 #loading section{margin:32px 0 9vh;width:min(412px,87vw);padding:20px 24px;border:1px solid #fbf5de47;border-radius:17px;box-shadow:0 8px 32px #0002;background:#162a20ea;text-align:left}
 #arrival{font:normal 31px Georgia,serif;letter-spacing:-.3px}
 #loading section div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -141,7 +141,7 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <img id="largePhoto" alt="" draggable="false">
 <div class="line"><button data-shift="-1" aria-label="Предыдущий снимок">←</button><span id="counter"></span><button data-shift="1" aria-label="Следующий снимок">→</button><label><input type="checkbox" id="enlargedAuto" data-auto> При подходе</label></div><p id="remark"></p>
 </dialog>
-<section id="help" hidden><h2>Ламаное · лето в селе</h2><p>От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. P — остановить или оживить птиц. У кухни растёт «Белый налив». Сетчатые ограды за сараем разделяют кур и клубнику. Границы, расстояния и скрытые стороны условны.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
+<section id="help" hidden><h2>Ламаное · лето в селе</h2><p><button type="button" id="uphill" title="Прогулка на 1 минуту 9 секунд">От крыльца на холм · U</button></p><p>От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. Виды 48–50 показывают соседскую хату, узвоз и огороды со склона. На виде 12 можно проследить стежку от двора до улицы вдоль Псла. P — остановить или оживить птиц. У кухни растёт «Белый налив». Сетчатые ограды за сараем разделяют кур и клубнику. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
 <p>Когда вы подходите к дому, саду и другим местам, появляются архивные фотографии и кадры из видео. Нажмите на снимок или <b>F</b> для увеличения. Стрелки под фото листают кадры. Крестик прячет текущий снимок, кнопка «Архив» открывает его снова.</p>
 <p><label><input id="autoArchive" type="checkbox" data-auto> Показывать снимки при движении · B</label></p>
 <p>В шлеме показ снимков переключает боковая кнопка захвата.</p>
@@ -153,5 +153,5 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <div class="bar"><h2 id="albumTitle">Ламаное · 54 вида</h2><button id="back" hidden>← Все виды</button><button id="dismiss">Закрыть</button></div>
 <div id="grid"></div>
 <div id="single" hidden><img alt="Реконструкция" id="still" draggable="false"><div class="controls"><span id="caption"></span><button id="earlier" aria-label="Предыдущий кадр">←</button><button id="later" aria-label="Следующий кадр">→</button><button id="see">Встать здесь</button><button id="see360">360°</button></div></div></dialog>
-<script src="app.js?v=048198900068"></script>
+<script src="app.js?v=b476b7219743"></script>
 </body></html>
