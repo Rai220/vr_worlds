@@ -35,7 +35,13 @@
       return false;
     }
   }
-  let opener;
+  // Set the return target before showModal(). A queued close listener can
+  // otherwise move focus away after the next arrow key has selected a card.
+  function showDialog(modal, trigger) {
+    if (modal.open) return;
+    if (trigger && document.activeElement !== trigger) trigger.focus({ preventScroll: true });
+    modal.showModal();
+  }
   for (const w of worlds) {
     const i = entries.length;
     const copy = template.content.cloneNode(true);
@@ -63,11 +69,10 @@
     link.addEventListener("click", (e) => {
       if (w.webgl2 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !canLaunch()) {
         e.preventDefault();
-        opener = link;
         const attempt = document.querySelector("#try");
         attempt.href = link.href;
         attempt.onclick = () => remember(w.id);
-        document.querySelector("#graphics").showModal();
+        showDialog(document.querySelector("#graphics"), link);
         return;
       }
       remember(w.id);
@@ -100,7 +105,7 @@
   const dialogs = [...document.querySelectorAll("dialog")];
   for (const modal of dialogs) {
     const button = document.querySelector('[aria-controls="' + modal.id + '"]');
-    button?.addEventListener("click", () => modal.showModal());
+    button?.addEventListener("click", () => showDialog(modal, button));
     modal.querySelector("[data-close]").addEventListener("click", () => modal.close());
     modal.addEventListener("click", (e) => {
       if (e.target !== modal) return;
@@ -108,13 +113,14 @@
       if (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
         modal.close();
     });
-    modal.addEventListener("close", () => (button || opener)?.focus());
   }
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || dialogs.some((el) => el.open)) return;
     if (e.key === "?") {
       e.preventDefault();
-      document.getElementById("help").showModal();
+      const trigger = document.activeElement === document.body
+        ? document.querySelector('[aria-controls="help"]') : document.activeElement;
+      showDialog(document.getElementById("help"), trigger);
       return;
     }
     const jump = mobile.matches || entries.length === 2 || (entries.length === 3 && innerWidth > 1000) ? 1 : 2;
