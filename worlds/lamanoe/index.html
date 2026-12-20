@@ -116,6 +116,13 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
  #help{padding:15px;font-size:14px}
 }
 @media(max-width:385px){#joy{bottom:168px}#places{max-width:49vw}}
+/* Leave room for two rows of controls below the photo on small landscape screens. */
+@media (orientation:landscape) and (max-height:480px){
+ footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ #joy{bottom:calc(104px + env(safe-area-inset-bottom))}
+ #memory img{max-height:clamp(64px,calc(100dvh - 225px - env(safe-area-inset-bottom)),34vh)}
+ #hint{display:none}
+}
 
 </style>
 <body class="starting" aria-busy="true">
