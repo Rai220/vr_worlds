@@ -1461,10 +1461,45 @@ $('#retry').onclick=()=>location.reload();
 cv.addEventListener('webglcontextlost',event=>{
  event.preventDefault();recoverCPU().catch(announceError)
 });
+// On a direct map link, the orthographic render can stand on its own.
+// Defer the archive, geometry, textures and depth maps until a place is chosen.
+async function chooseOnMap(){
+ options.delete('map');
+ const progress=$('#loading section');
+ const title=$('#closeYard').textContent;
+ let selected;
+ function choose(event){
+  const button=event.target.closest('button[data-yard],#walkYard');
+  if(!button)return;
+  // The normal in-world handlers require a running renderer.
+  event.stopPropagation();selected=button;yardMap.close()
+ }
+ progress.hidden=true;
+ document.body.setAttribute('aria-busy','false');
+ $('#closeYard').textContent='Во двор';
+ yardMap.addEventListener('click',choose,true);
+ const closed=new Promise(resolve=>yardMap.addEventListener('close',resolve,{once:true}));
+ yardMap.showModal();loadYardImage();
+ await closed;
+ yardMap.removeEventListener('click',choose,true);
+ $('#closeYard').textContent=title;
+ progress.hidden=false;showLoading();
+ if(!selected)return;
+ wantPano=false;options.delete('route');options.delete('stop');options.delete('view');
+ if(selected.id==='walkYard'){
+  options.set('route','yard');$('#arrival').textContent='От колодца к хлеву'
+ }else{
+  options.set('stop',selected.dataset.yard);$('#arrival').textContent=selected.textContent
+ }
+ return selected.dataset.yardAngle
+}
 async function enter(){
+ const initialAngle=options.get('map')==='yard'?await chooseOnMap():undefined;
  setupLocalPhotos();
  await readyCore();
- await bootReal();booting=false;releaseCore();
+ await bootReal();
+ if(initialAngle!==undefined){yaw=Number(initialAngle)*rad;dirty=true}
+ booting=false;releaseCore();
  function first(){
   if(!frames)return requestAnimationFrame(first);
   hideLoading()
