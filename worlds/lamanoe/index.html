@@ -2,7 +2,7 @@
 <meta name="theme-color" content="#183024">
 <meta name="description" content="Летняя прогулка по усадьбе в Полтавской области 1990-х годов. Хата, сад и стежка к дороге.">
 <meta property="og:title" content="Ламаное · Полтавская область, 1990-е">
-<meta property="og:description" content="От крыльца через двор и сад к дороге. Прогулка в 3D и 54 вида усадьбы.">
+<meta property="og:description" content="От крыльца через двор и сад к дороге. Прогулка в 3D и 56 видов усадьбы.">
 <meta property="og:type" content="website"><meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://krestnikov.org/vr_worlds/worlds/lamanoe/">
 <meta property="og:image" content="https://krestnikov.org/vr_worlds/catalog/lamanoe.jpg">
@@ -76,6 +76,11 @@
 #ref.autoOn:before{content:'';display:inline-block;width:6px;height:6px;vertical-align:.15em;border-radius:50%;margin-right:6px;background:#9ad7a7}
 #ref.autoOn:is(.on,:hover):before{background:#245440}
 #negative #largePhoto{max-height:63dvh;user-select:none}
+/* Show the drawing itself instead of the desk and binding. One tap restores the full page. */
+#memory[data-source="planW"] #photo{object-fit:cover;object-position:50% 30%}
+#negative[data-source="planW"]:not(.wholePage) #largePhoto{display:block;object-fit:cover;object-position:50% 39.2%;width:min(100%,60dvh);height:auto;aspect-ratio:1;margin:auto}
+#negative[data-source="planW"]{width:min(96vw,740px)}
+#showPage[hidden]{display:none}
 
 body{margin:0}
 .home-link{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;margin:0 0 14px;background:#172c22e6;color:#fff9e7;border:1px solid #ffffff50;border-radius:30px;text-decoration:none;font:500 14px system-ui;pointer-events:auto;box-shadow:0 1px 10px #14201422}
@@ -91,7 +96,7 @@ header #status{margin-top:2px}
 #localFile{width:100%;font:inherit;font-size:13px}
 #localFile::file-selector-button{background:#e7cf9d;color:#1a382a;border:0;border-radius:7px;font-weight:600;padding:9px;cursor:pointer}
 #localMessage{font-size:13px;color:#ffe0a9}
-#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=7a3f5e4e8bf6) center center/cover;z-index:7}
+#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=564d27079a4d) center center/cover;z-index:7}
 #loading section{margin:32px 0 9vh;width:min(412px,87vw);padding:20px 24px;border:1px solid #fbf5de47;border-radius:17px;box-shadow:0 8px 32px #0002;background:#162a20ea;text-align:left}
 #arrival{font:normal 31px Georgia,serif;letter-spacing:-.3px}
 #loading section div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -124,13 +129,51 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
  #hint{display:none}
 }
 
+.yardActions{display:flex;gap:6px;flex-wrap:wrap}.yardActions button{background:#ffefd42b}.yardActions button:hover{background:#eed49a;color:#173728}
+#mapFromPlan{margin-top:10px;border:1px solid #e8dcb456;background:#1c332cf2;pointer-events:auto}
+#mapFromPlan:hover{background:#ffdf9a;color:#19372d}
+#yardMap{width:min(95vw,1030px,max(570px,calc((100dvh - 180px) * 1.333)));max-height:96dvh;overflow:auto;padding:0;background:#f8f3e7;color:#1a372b;border:0;border-radius:18px;box-shadow:0 10px 60px #0814098a}
+#yardMap::backdrop{background:#101f1cce;backdrop-filter:blur(4px)}
+.yardHeading,.yardBottom{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:14px 18px}
+.yardHeading{position:sticky;top:0;background:#f8f3e7;z-index:2}
+.yardHeading h2{font:normal 30px/1.08 Georgia,serif;margin:0 0 4px}
+.yardGuide{font:500 13px/1.2 system-ui;color:#4a5646}
+.yardGuide:before{display:inline-block;content:"";width:30px;border-top:3px dashed #95611e;margin-right:7px;vertical-align:middle}
+#closeYard{background:#e9e3d5;color:#19392d}
+#closeYard:hover{background:#edcf96}
+.yardScene{position:relative;isolation:isolate;width:100%;aspect-ratio:4/3;overflow:hidden;background:#495639}
+.yardScene img,.yardScene svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.yardScene img{display:block;object-fit:cover;opacity:0;filter:brightness(.88)}
+#yardImage.ready{opacity:1}
+.yardPin,.yardCompass{position:absolute;transform:translate(-50%,-50%);color:#fff8e4;border-radius:10px;box-shadow:0 1px 8px #05130b70;background:#18352af7;white-space:nowrap}
+.yardPin{padding:8px 13px;border:1px solid #f7e4b77a;font:600 clamp(12px,1.42vw,17px)/1.2 system-ui;min-height:36px}
+.yardPin[data-yard="55"]{background:#924623;border-color:#ffe0a4}
+.yardPin:hover,.yardPin[data-yard="55"]:hover,.yardPin:focus-visible{background:#ffe3a7;color:#133326}
+.yardCompass{bottom:3%;left:57.25%;transform:translateX(-50%);background:#142b20d9;padding:4px 10px;font:500 13px/1.3 system-ui}
+#yardRetry{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);background:#ffe6b8;color:#183024}
+.yardBottom{font-size:14px;line-height:1.4}
+#walkYard{flex-shrink:0;background:#1d4233;color:#fff4d9}
+#walkYard:hover{background:#335c47}
+@media(max-width:640px){
+ .yardHeading,.yardBottom{padding:12px}.yardHeading h2{font-size:25px}.yardGuide{font-size:11px}
+ .yardBottom{display:grid;gap:10px;font-size:13px}.yardPin{padding:6px 8px;min-height:33px}.yardCompass{font-size:11px}
+ #walkYard{min-height:40px}
+}
+@media(max-height:550px) and (min-width:590px){
+ #yardMap[open]{width:min(96vw,calc(122dvh + 210px));display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-rows:auto 1fr}
+ .yardScene{grid-area:1/1/3/2;align-self:center}
+ .yardHeading,.yardBottom{padding:12px;gap:12px;display:flex;flex-direction:column;align-items:flex-start}
+ .yardHeading{position:static;padding-bottom:4px}.yardHeading h2{font-size:23px}.yardGuide{font-size:11px}
+ .yardBottom{font-size:12px;justify-content:flex-start}#walkYard,#closeYard{font-size:12px;width:100%}.yardPin{padding:6px 8px;min-height:32px}
+}
+
 </style>
 <body class="starting" aria-busy="true">
 <section id="loading" role="status" aria-live="polite"><section><div><span id="arrival">Ламаное</span><span id="download">Загрузка…</span></div>
 <progress id="meter" value="0" max="100" aria-label="Загрузка прогулки"></progress><button type="button" id="retry" hidden>Повторить</button>
 <noscript>Для прогулки включите JavaScript.</noscript></section></section>
 <canvas id="world" aria-label="Трёхмерная прогулка" tabindex="0"></canvas>
-<header><a class="home-link" href="../../" title="Вернуться к выбору миров"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Миры</a><small>Полтавская область · 1990-е</small><h1>Ламаное</h1><span id="status">Подготовка прогулки…</span></header>
+<header><a class="home-link" href="../../" title="Вернуться к выбору миров"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Миры</a><small>Полтавская область · 1990-е</small><h1>Ламаное</h1><span id="status">Подготовка прогулки…</span><button type="button" id="mapFromPlan" hidden>Схема участка</button></header>
 <footer><nav><button id="prev" aria-label="Предыдущий вид">←</button><select id="places" aria-label="Точка обзора"></select><button id="next" aria-label="Следующий вид">→</button><button id="sphere" title="Панорама из Blender">360°</button><button id="ref" aria-controls="memory">Архив</button><button id="plan">План</button><button id="tour">К дороге</button><button id="pause">Пауза птиц</button><button id="vr" hidden>VR</button><button id="info" aria-label="Справка">?</button></nav><div id="hint">WASD — идти　·　Клик — обзор　·　Esc — курсор　·　K — к столу　·　F — увеличить фото　·　H — скрыть меню</div></footer>
 <div id="joy"><i></i></div><aside id="memory" hidden aria-label="Архивные снимки">
 <div id="memoryHead"><span id="memoryTitle"></span><button id="dismissShot" title="Скрыть до следующего места" aria-label="Скрыть этот кадр">×</button></div>
@@ -139,10 +182,10 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <dialog id="negative" aria-labelledby="largeTitle">
 <div class="line"><span id="largeTitle"></span><span id="largeStamp"></span><button id="shut">Закрыть</button></div>
 <img id="largePhoto" alt="" draggable="false">
-<div class="line"><button data-shift="-1" aria-label="Предыдущий снимок">←</button><span id="counter"></span><button data-shift="1" aria-label="Следующий снимок">→</button><label><input type="checkbox" id="enlargedAuto" data-auto> При подходе</label></div><p id="remark"></p>
+<div class="line"><button type="button" id="showPage" hidden>Лист целиком</button><button data-shift="-1" aria-label="Предыдущий снимок">←</button><span id="counter"></span><button data-shift="1" aria-label="Следующий снимок">→</button><label><input type="checkbox" id="enlargedAuto" data-auto> При подходе</label></div><p id="remark"></p>
 </dialog>
-<section id="help" hidden><h2>Ламаное · лето в селе</h2><p><button type="button" id="uphill" title="Прогулка на 1 минуту 9 секунд">От крыльца на холм · U</button></p><p>От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. Виды 48–50 показывают соседскую хату, узвоз и огороды со склона. На виде 12 можно проследить стежку от двора до улицы вдоль Псла. P — остановить или оживить птиц. У кухни растёт «Белый налив». Сетчатые ограды за сараем разделяют кур и клубнику. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
-<p>Когда вы подходите к дому, саду и другим местам, появляются архивные фотографии и кадры из видео. Нажмите на снимок или <b>F</b> для увеличения. Стрелки под фото листают кадры. Крестик прячет текущий снимок, кнопка «Архив» открывает его снова.</p>
+<section id="help" hidden><h2>Ламаное · лето в селе</h2><p class="yardActions"><button type="button" id="openYard">Схема участка</button><button type="button" id="yardTour" title="Прогулка на 43 секунды">От колодца к хлеву · J</button><button type="button" id="uphill" title="Прогулка на 1 минуту 9 секунд">От крыльца на холм · U</button></p><p>От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. Виды 48–50 показывают соседскую хату, узвоз и огороды со склона. На виде 12 можно проследить стежку от двора до улицы вдоль Псла. P — остановить или оживить птиц. У кухни растёт «Белый налив». Сетчатые ограды за сараем разделяют кур и клубнику. На виде 55 виден погреб, на виде 56 — хлев и погреб со стороны дороги. Внешний вид погреба условный. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
+<p>Когда вы подходите к дому, саду и другим местам, появляются архивные фотографии и кадры из видео. У погреба откроется схема двора. Нажмите на снимок или <b>F</b> для увеличения. Стрелки под фото листают кадры. Крестик прячет текущий снимок, кнопка «Архив» открывает его снова.</p>
 <p><label><input id="autoArchive" type="checkbox" data-auto> Показывать снимки при движении · B</label></p>
 <p>В шлеме показ снимков переключает боковая кнопка захвата.</p>
 <details id="localDetails"><summary>Личные снимки</summary>
@@ -150,8 +193,29 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <p id="localMessage" role="status"></p><div id="localOptions" hidden><button id="forget">Вернуть снимки сайта</button></div></details><label>Масштаб VR <select id="quality"><option>100</option><option>125</option><option>80</option></select> %</label><p id="resolution"></p><button id="ok">Понятно</button></section>
 <button id="browse"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1"/><rect x="12" y="1" width="7" height="7" rx="1"/><rect x="1" y="12" width="7" height="7" rx="1"/><rect x="12" y="12" width="7" height="7" rx="1"/></svg>Альбом</button>
 <dialog id="album" aria-labelledby="albumTitle">
-<div class="bar"><h2 id="albumTitle">Ламаное · 54 вида</h2><button id="back" hidden>← Все виды</button><button id="dismiss">Закрыть</button></div>
+<div class="bar"><h2 id="albumTitle">Ламаное · 56 видов</h2><button id="back" hidden>← Все виды</button><button id="dismiss">Закрыть</button></div>
 <div id="grid"></div>
 <div id="single" hidden><img alt="Реконструкция" id="still" draggable="false"><div class="controls"><span id="caption"></span><button id="earlier" aria-label="Предыдущий кадр">←</button><button id="later" aria-label="Следующий кадр">→</button><button id="see">Встать здесь</button><button id="see360">360°</button></div></div></dialog>
-<script src="app.js?v=26064a5a5ba1"></script>
+<dialog id="yardMap" aria-labelledby="yardHeading" aria-describedby="yardCaption">
+ <div class="yardHeading">
+  <div><h2 id="yardHeading">Участок</h2><div class="yardGuide">Пунктиром показана граница</div></div>
+  <button type="button" id="closeYard" autofocus>Закрыть</button>
+ </div>
+ <div class="yardScene">
+  <img id="yardImage" alt="Двор сверху. Слева хлев и погреб, в середине сарай, справа хата и колодец. Дорога внизу.">
+  <svg viewBox="0 0 2048 1536" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <g stroke-linejoin="round" fill="none">
+ <polyline points="155.83,204.80 1874.37,204.80 1874.37,977.25 1529.77,977.25 1529.77,1307.60 1235.48,1307.60" stroke="#14291d" stroke-width="15" stroke-opacity=".87" stroke-dasharray="39 18"/>
+ <polyline points="155.83,204.80 1874.37,204.80 1874.37,977.25 1529.77,977.25 1529.77,1307.60 1235.48,1307.60" stroke="#ffdb88" stroke-width="8" stroke-dasharray="39 18"/>
+ </g><path d="M465.252,389.565 L428,296" stroke="#102d24" stroke-width="8"/><path d="M465.252,389.565 L428,296" stroke="#fff5d4" stroke-width="4"/><circle cx="465.252" cy="389.565" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M874.852,510.219 L914,336" stroke="#102d24" stroke-width="8"/><path d="M874.852,510.219 L914,336" stroke="#fff5d4" stroke-width="4"/><circle cx="874.852" cy="510.219" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1540.452,543.165 L1590,371" stroke="#102d24" stroke-width="8"/><path d="M1540.452,543.165 L1590,371" stroke="#fff5d4" stroke-width="4"/><circle cx="1540.452" cy="543.165" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M329.461,634.435 L323,807" stroke="#102d24" stroke-width="8"/><path d="M329.461,634.435 L323,807" stroke="#fff5d4" stroke-width="4"/><circle cx="329.461" cy="634.435" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M627.756,1108.591 L643,1261" stroke="#102d24" stroke-width="8"/><path d="M627.756,1108.591 L643,1261" stroke="#fff5d4" stroke-width="4"/><circle cx="627.756" cy="1108.591" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1346.783,1053.83 L1340,918" stroke="#102d24" stroke-width="8"/><path d="M1346.783,1053.83 L1340,918" stroke="#fff5d4" stroke-width="4"/><circle cx="1346.783" cy="1053.83" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/></svg><button type="button" class="yardPin" style="left:20.898%;top:19.271%" data-yard="47" data-yard-angle="-94.938" aria-label="Хлев · открыть вид 47" title="Хлев и туалет · 47">Хлев</button><button type="button" class="yardPin" style="left:44.629%;top:21.875%" data-yard="53" aria-label="Сарай · открыть вид 53" title="Летняя кухня и дверь сарая · 53">Сарай</button><button type="button" class="yardPin" style="left:77.637%;top:24.154%" data-yard="1" aria-label="Хата · открыть вид 1" title="Хата · 1">Хата</button><button type="button" class="yardPin" style="left:15.771%;top:52.539%" data-yard="47" data-yard-angle="-142.031" aria-label="Туалет · открыть вид 47" title="Хлев и туалет · 47">Туалет</button><button type="button" class="yardPin" style="left:31.396%;top:82.096%" data-yard="55" aria-label="Погреб · открыть вид 55" title="Погреб · 55">Погреб</button><button type="button" class="yardPin" style="left:65.430%;top:59.766%" data-yard="25" aria-label="Колодец · открыть вид 25" title="Колодец · 25">Колодец</button>
+  <span class="yardCompass">К дороге ↓</span>
+  <button type="button" id="yardRetry" hidden>Загрузить план ещё раз</button>
+ </div>
+ <div class="yardBottom">
+  <div id="yardCaption">Выберите постройку, чтобы подойти к ней. Вид погреба и размеры участка условные.</div>
+  <button type="button" id="walkYard">От колодца к хлеву · 43 с</button>
+ </div>
+</dialog>
+
+<script src="app.js?v=e0b4ee58a8f1"></script>
 </body></html>
