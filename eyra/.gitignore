@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+.vite/
+.env*
+playwright-report/
+test-results/
+work/
+__pycache__/
+*.pyc
+eyra.html
