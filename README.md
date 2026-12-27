@@ -10,9 +10,9 @@
 | [Лето в Москве](https://krestnikov.org/vr_worlds/worlds/moscow_flat/) | Квартира на 19-м этаже, прогулка с собакой и летняя панорама города. [Управление](worlds/moscow_flat/README.md) · [Без WebGL](https://krestnikov.org/vr_worlds/worlds/moscow_flat/?mode=cpu) |
 | [VR-гостиная](https://krestnikov.org/ps_vr2_room/) | Домашний кинозал, локальное видео, панорамы и американские горки. [Проект PS VR2 Room](https://github.com/Rai220/ps_vr2_room) · Требуется WebGL 2 |
 | [Ламаное](https://krestnikov.org/vr_worlds/worlds/lamanoe/) | Усадьба в Полтавской области 1990-х годов, сад и дорога. [Управление](worlds/lamanoe/README.md) · [У стола](https://krestnikov.org/vr_worlds/worlds/lamanoe/?stop=54) · [Без WebGL](https://krestnikov.org/vr_worlds/worlds/lamanoe/?mode=cpu) |
-| [Эйра · Предел Роша](worlds/eyra/) | Спутник газового гиганта. Смените приливную фазу клавишей **T**, прыгните на месте и посмотрите на воду у берега. **M** открывает карту и посадку в поезд. Требуется WebGL 2. |
+| [Сфера](worlds/eyra/) | Планета у газового гиганта Орона. **T** меняет приливную фазу, **M** открывает карту. [Полёт со скатом](https://krestnikov.org/vr_worlds/worlds/eyra/?flight=1) · [Полярное сияние](https://krestnikov.org/vr_worlds/worlds/eyra/?sky=aurora) · [Исходники](https://github.com/Rai220/vr_worlds/tree/sources/eyra/eyra). Требуется WebGL 2. |
 
-Для PS VR2 [подключите шлем к ПК](https://www.playstation.com/en-us/support/hardware/pc-ps-vr2-set-up/), запустите SteamVR с OpenXR и откройте выбранный мир в Chrome или Edge. На Варшавской нажмите **PS VR2 → Войти в VR**. В гостиной нажмите **Войти в VR**. В Ламаном нажмите **VR**. На Эйре выберите **VR → Войти в VR** и нажмите **R1** для смены фазы. Вернуться к главной можно кнопкой «Миры» в прогулке или через «Назад» в браузере.
+Для PS VR2 [подключите шлем к ПК](https://www.playstation.com/en-us/support/hardware/pc-ps-vr2-set-up/), запустите SteamVR с OpenXR и откройте выбранный мир в Chrome или Edge. На Варшавской нажмите **PS VR2 → Войти в VR**. В гостиной нажмите **Войти в VR**. В Ламаном нажмите **VR**. На Сфере выберите **VR → Войти в VR** и нажмите **R1** для смены фазы. Вернуться к главной можно кнопкой «Миры» в прогулке или через «Назад» в браузере.
 
 ## Локальный запуск
 
