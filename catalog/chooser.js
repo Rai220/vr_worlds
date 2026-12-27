@@ -3,7 +3,6 @@
   const list = document.querySelector("#worlds");
   const template = document.querySelector("#world");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const mobile = matchMedia("(max-width: 760px)");
   const hover = matchMedia("(hover: hover)");
   const base = "worlds/";
   const entries = [];
@@ -114,6 +113,24 @@
         modal.close();
     });
   }
+  // Adjacent rows may contain different numbers of cards. Measure the tiles
+  // so the focused link's raised position doesn't affect arrow navigation.
+  function vertical(index, step) {
+    const tiles = entries.map(link => link.parentElement);
+    const rows = [...new Set(tiles.map(tile => tile.offsetTop))];
+    if (rows.length === 1) return index + step;
+    const row = rows.indexOf(tiles[index].offsetTop);
+    const target = rows[(row + step + rows.length) % rows.length];
+    const center = tile => tile.offsetLeft + tile.offsetWidth / 2;
+    const x = center(tiles[index]);
+    let nearest = index, distance = Infinity;
+    tiles.forEach((tile, i) => {
+      if (tile.offsetTop !== target) return;
+      const dx = Math.abs(center(tile) - x);
+      if (dx < distance) { nearest = i; distance = dx; }
+    });
+    return nearest;
+  }
   document.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || dialogs.some((el) => el.open)) return;
     if (e.key === "?") {
@@ -123,12 +140,12 @@
       showDialog(document.getElementById("help"), trigger);
       return;
     }
-    const jump = mobile.matches || entries.length === 2 || (entries.length === 3 && innerWidth > 1000) ? 1 : 2;
-    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: jump, ArrowUp: -jump }[e.key];
+    const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (delta) {
       e.preventDefault();
-      const index = entries.indexOf(document.activeElement);
-      select((index < 0 ? selected : index) + delta, true);
+      const active = entries.indexOf(document.activeElement);
+      const index = active < 0 ? selected : active;
+      select(e.key === "ArrowUp" || e.key === "ArrowDown" ? vertical(index, delta) : index + delta, true);
     } else if (e.key === "Enter" && document.activeElement === document.body && !e.repeat) {
       e.preventDefault();
       entries[selected].click();

@@ -43,4 +43,14 @@ const worlds = [
     icon: "home",
     cpu: true,
   },
+  {
+    id: "eyra",
+    title: "Эйра · Предел Роша",
+    description: "Меняйте силу тяжести и наблюдайте за озёрами и гейзерами",
+    cover: "catalog/eyra.jpg",
+    alt: "Орон с кольцами над озером и поселением в долине Эйры",
+    tag: "Спутник Орона",
+    icon: "orbit",
+    webgl2: true,
+  },
 ];

@@ -731,3 +731,37 @@ dialog li::marker {
     background: linear-gradient(180deg, #080e1c24, transparent 38%, #080f1b24 49%, #091222da 72%, #0b1220 90%);
   }
 }
+
+.worlds[data-count="5"] .caption p { text-wrap: balance; }
+.world[data-id="eyra"] { --rim: #ffc490; }
+@media (max-width: 375px) {
+  .world[data-id="eyra"] .caption h2 { font-size: clamp(22px, 10vw - 10px, 27px); }
+}
+.world[data-id="eyra"] .view img { object-position: 57% 38%; }
+@media (min-width: 761px) {
+  main:has(.worlds[data-count="5"]) {
+    width: min(1330px, 100% - 2 * var(--edge));
+    padding-block: clamp(14px, 2.2vh, 40px) 22px;
+  }
+  main:has(.worlds[data-count="5"]) .heading { margin-bottom: clamp(18px, 3vh, 35px); }
+  main:has(.worlds[data-count="5"]) h1 { font-size: clamp(40px, 5.6vh, 68px); }
+  main:has(.worlds[data-count="5"]) .keys { margin-top: clamp(20px, 3vh, 34px); }
+  .worlds[data-count="5"] { gap: clamp(16px, 2.4vh, 28px); }
+  .worlds[data-count="5"] .world { min-height: clamp(238px, 31vh, 355px); }
+  .worlds[data-count="5"] .caption { padding: clamp(15px, 1.5vw, 24px); gap: 12px; }
+  .worlds[data-count="5"] .caption h2 { font-size: clamp(24px, 2.08vw, 34px); }
+  .worlds[data-count="5"] .caption p { font-size: clamp(14px, 1.1vw, 17px); margin-top: 6px; }
+  .worlds[data-count="5"] .go { width: 42px; height: 42px; }
+  .worlds[data-count="5"] .view img { height: 88%; }
+  .worlds[data-count="5"] .view:after {
+    background: linear-gradient(180deg, #080e1c22, transparent 31%, #080f1b24 44%, #091222dc 71%, #0b1220 89%);
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  .worlds[data-count="5"] .tile:last-child { grid-column: 1 / -1; }
+}
+@media (min-width: 1001px) {
+  .worlds[data-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .worlds[data-count="5"] .tile { grid-column: span 2; }
+  .worlds[data-count="5"] .tile:nth-last-child(-n+2) { grid-column: span 3; }
+}
