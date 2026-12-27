@@ -1,0 +1,115 @@
+// Test the delivered build with no window.sim or other debugging hooks.
+import {chromium} from 'playwright'
+import {mkdirSync} from 'node:fs'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+const url=process.env.TEST_URL||pathToFileURL(process.cwd()+'/eyra.html').href
+const site=url.startsWith('https://')?'public':url.startsWith('file:')?'local':'preview'
+const out='work/zenith/'+site
+mkdirSync(out,{recursive:true})
+const browser=await chromium.launch({headless:true,channel:'chrome',args:['--mute-audio','--disable-background-networking']})
+const errors=[]
+async function visit(touch){
+  const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:810},isMobile:touch,hasTouch:touch,offline:site==='local'})
+  page.setDefaultTimeout(45000)
+  page.on('pageerror',e=>errors.push(String(e)))
+  page.on('console',e=>{if(e.type()==='error'||/shader error|gl_invalid/i.test(e.text()))errors.push(e.text().slice(0,450))})
+  page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
+  const gl=async()=>assert.equal(await page.evaluate(()=>document.querySelector('#world').getContext('webgl2').getError()),0)
+  const go=async query=>{
+    await page.goto(url+query)
+    await page.waitForSelector('#boot',{state:'detached'})
+    await page.waitForTimeout(320)
+    await gl()
+  }
+  const click=s=>touch?page.tap(s):page.click(s)
+  const key=k=>page.keyboard.press(k)
+  const wait=async(selector,text)=>page.waitForFunction(([s,t])=>document.querySelector(s)?.textContent.includes(t),[selector,text])
+  const capture=async id=>{
+    await page.waitForTimeout(330)
+    await gl()
+    await page.screenshot({path:out+'/'+(touch?'touch-':'desktop-')+id+'.jpg',quality:92})
+  }
+  await go('?orbit=1')
+  await page.waitForSelector('#cinema.space-view')
+  await capture('orbit')
+  await click('#cinClose')
+  await wait('#weight','4,47')
+  await gl()
+  await click('#begin')
+  await wait('#cinTitle','Пробуждение')
+  await click('#cinPlay')
+  await page.waitForSelector('#cinema.held')
+  const at=await page.textContent('#cinTime')
+  await page.waitForTimeout(1050)
+  assert.equal(await page.textContent('#cinTime'),at)
+  await click('#cinPlay')
+  if(!touch){
+    await key('h')
+    await page.waitForSelector('#cinema.clean',{state:'attached'})
+    await key('h')
+    await key('3')
+    await wait('#cinTitle','Каменные врата')
+    await capture('arch')
+    const event=page.waitForEvent('download')
+    await click('#cinPhoto')
+    const photo=await event
+    assert.ok(!(await photo.failure())&&photo.suggestedFilename().startsWith('sfera-'))
+    await photo.saveAs(out+'/photo.jpg')
+  }
+  await click('[data-chapter="3"]')
+  await wait('#cinTitle','Обсерватория')
+  await capture('observatory')
+  await click('#cinStay')
+  await page.waitForSelector('#cinema.space-view')
+  if(!touch){
+    await page.mouse.move(690,460);await page.mouse.down()
+    await page.mouse.move(890,305,{steps:7});await page.mouse.up()
+    await page.mouse.wheel(0,-170)
+    await capture('look')
+    await key('r');await key('Escape')
+  }else await click('#cinClose')
+  await click('#begin')
+  await click('[data-chapter="1"]')
+  await wait('#cinTitle','Обратный водопад')
+  await capture('gardens')
+  await click('#cinStay')
+  await wait('#area','Парящие сады')
+  await capture('island')
+  await click('nav [data-action=map]')
+  await click('#destinations [data-site="0"]')
+  await wait('#area','Озеро Рассвета')
+  await click('#begin')
+  await click('[data-chapter="4"]')
+  await wait('#cinTitle','Ночь прилива')
+  await click('#cinStay')
+  await page.waitForSelector('#surge[aria-pressed=true]')
+  await capture('tide')
+  await click('#surge')
+  await page.waitForSelector('#surge[aria-pressed=false]')
+  await go('?demo=1')
+  await wait('#cinTitle','Пробуждение')
+  await page.waitForSelector('#cinema.quiet')
+  await page.mouse.move(50,110)
+  await page.waitForSelector('#cinema:not(.quiet)')
+  await capture('direct')
+  await click('#cinClose')
+  await go('?island=1')
+  await wait('#area','Парящие сады')
+  await go('?tide=1&sky=aurora')
+  await capture('neon')
+  await go('?quality=low&demo=1')
+  await wait('#cinTitle','Пробуждение')
+  await click('[data-chapter="3"]')
+  await capture('low')
+  console.log(touch?'Touch':'Desktop','chapters, free view, direct links, tide, pause and exit OK',url)
+  await page.close()
+}
+try{
+  await visit(false)
+  await visit(true)
+  assert.deepEqual(errors,[])
+}finally{
+  if(errors.length)console.log(errors.slice(0,8))
+  await browser.close()
+}

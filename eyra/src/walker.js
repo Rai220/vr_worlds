@@ -180,6 +180,14 @@ export function createWalker(scene,camera,terrain,water,colliders,notice,sound,d
       }
     }
     pos.addScaledVector(vel,dt)
+    if(s.islandY&&before>s.islandY-.8){
+      const dx=pos.x+50,dz=pos.z+117,d=Math.hypot(dx,dz)
+      if(d>4.28&&d<6){
+        pos.x=-50+dx*4.28/d;pos.z=-117+dz*4.28/d
+        const outward=Math.max(0,dx*vel.x+dz*vel.z)/(d*d)
+        vel.x-=dx*outward;vel.z-=dz*outward
+      }
+    }
     const top=collide(pos,vel,.31,0,pos.y,before)
     if(player.flight) {
       player.flight.peak=Math.max(player.flight.peak,pos.y-player.flight.y)

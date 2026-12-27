@@ -60,6 +60,10 @@ export function createInterface(sim){
         </button>
       </header>
       ${compass()}<div class="observatory">${miniOrbit}
+        <div class="premiere">
+          <button id="begin" data-action="demo" title="Смотреть полёт от озера до орбиты (X)">${icon('start',14)} Великий прилив</button>
+          <button id="surge" data-action="tide" aria-label="Поднять или опустить воду" aria-pressed="${sim.highTide}" title="Левитация воды (V)">${icon('surge')}</button>
+        </div>
         <button data-action="fly" id="soar" title="Полёт со скатом (K)">${icon('flight',21)} Полёт со скатом</button>
       </div>
       <nav>
@@ -140,6 +144,18 @@ export function createInterface(sim){
     notify(on?'Звук включён':'Звук выключен')
   }
   function act(action){
+    if(action==='demo'||action==='space'){
+      close();release();journal.stop()
+      if(document.pointerLockElement)document.exitPointerLock()
+      ui.classList.remove('hidden')
+      sim.voyage.start(action==='space'?'orbit':'demo')
+      return
+    }
+    if(action==='island'){close();sim.onIsland();notify('Парящие сады')}
+    if(action==='tide'){
+      sim.setTide(!sim.highTide)
+      notify(sim.highTide?'Вода поднимается':'Вода возвращается в озеро')
+    }
     if(action==='fly'){
       close();release();journal.stop()
       if(document.pointerLockElement)document.exitPointerLock()
@@ -212,6 +228,8 @@ export function createInterface(sim){
     if(e.target.matches('input')||(e.target.matches('button')&&['Space','Enter'].includes(e.code)))return
     if(e.repeat)return
     const k=e.code
+    if(k==='KeyX'){act('demo');return}
+    if(k==='KeyV'){act('tide');return}
     if(k==='KeyK'){act('fly');return}
     if(k==='KeyJ')open('journal')
     if(k==='KeyB'){close();journal.toggle();return}
@@ -246,7 +264,7 @@ export function createInterface(sim){
   window.addEventListener('blur',release)
   const gain=()=>Math.min(.005,2.05/innerHeight)/sim.camera.zoom
   canvas.addEventListener('pointerdown',e=>{
-    if(sim.vr?.session||sim.flight.active)return
+    if(sim.vr?.session||sim.flight.active||sim.voyage.active)return
     if(e.button===2&&document.pointerLockElement===canvas){document.exitPointerLock();return}
     if(selected){close();return}
     if(document.pointerLockElement||drag||e.button!==0)return
@@ -339,6 +357,7 @@ export function createInterface(sim){
     }
     const peak=sim.summit
     if(peak&&Math.hypot(w.pos.x-peak.x,w.pos.z-peak.z)<24)area=peak.name
+    if(Math.hypot(w.pos.x+50,w.pos.z+117)<5&&w.pos.y>=s.islandY)area='Парящие сады'
     set(elements.area,area)
     panels.update(s)
     orbit.update(s)

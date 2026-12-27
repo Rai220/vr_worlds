@@ -29,7 +29,9 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
   const {walker:w,camera}=sim
   const enter=$('#vr-enter'),status=$('#vr-status'),size=$('#vr-size')
   const origin=new T.Matrix4(),head=new T.Matrix4(),anchor=new T.Vector3(),offset=new T.Vector3()
-  const vr={session:null,scale:initialScale(),eyes:[],notice,track,render}
+  const orbitEntry=$('#vr-orbit'),feet=new T.Vector3()
+  let orbitalYaw=0
+  const vr={orbit:false,session:null,scale:initialScale(),eyes:[],notice,track,render}
   let stereo,space,tools,source,buttons,turnLatch,centered,info='',busy=false
   function notice(text){if(vr.session)tools?.notice(text)}
   function choose(scale,save=true){
@@ -53,6 +55,7 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
   function restore(session){
     if(session!==vr.session)return
     clear()
+    if(vr.orbit)returnToGround()
     stereo?.dispose()
     vr.session=stereo=space=null;vr.eyes=[]
     document.body.classList.remove('immersive')
@@ -63,9 +66,15 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
     try{await session.end()}catch{}
     restore(session)
   }
-  async function start(){
+  function returnToGround(){
+    sim.voyage.stop()
+    vr.orbit=false;centered=false
+    tools?.placeBanner(scene)
+    tools?.hide()
+  }
+  async function start(orbital=false){
     if(busy||vr.session)return
-    busy=enter.disabled=true
+    busy=orbitEntry.disabled=enter.disabled=true
     status.textContent=''
     let session
     try{
@@ -86,6 +95,11 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
       stereo=createStereo(renderer,scene,sim,layer)
       vr.eyes=stereo.eyes
       tools??=vrTools(scene,w)
+      if(orbital){
+        vr.orbit=true;orbitalYaw=0;feet.set(0,0,0)
+        sim.voyage.start('orbit',0,true)
+        tools.placeBanner(sim.voyage.orbitScene())
+      }
       info=''
       space.addEventListener('reset',clear)
       session.addEventListener('visibilitychange',clear)
@@ -93,7 +107,7 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
       session.addEventListener('selectstart',e=>{source=e.inputSource})
       session.addEventListener('selectend',e=>{if(e.inputSource===source)source=null})
       session.addEventListener('select',e=>{
-        if(vr.session!==session||!centered||session.visibilityState!=='visible')return
+        if(vr.orbit||vr.session!==session||!centered||session.visibilityState!=='visible')return
         if(tools.aim(e.frame.getPose(e.inputSource.targetRaySpace,space),origin)){
           tools.land()
           centered=false
@@ -107,11 +121,12 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
       if(session)await finish(session)
       status.textContent=err.name==='NotAllowedError'?'Браузер не дал доступ к шлему.':
         'Не удалось войти в VR. Проверьте подключение шлема и SteamVR. '+err.message
-    }finally{busy=enter.disabled=false}
+    }finally{busy=orbitEntry.disabled=enter.disabled=false}
   }
-  enter.onclick=start
+  enter.onclick=()=>start()
+  orbitEntry.onclick=()=>start(true)
   if(!navigator.xr?.requestSession||!window.XRWebGLLayer){
-    enter.disabled=true
+    orbitEntry.disabled=enter.disabled=true
     status.textContent=isSecureContext?'В этом браузере WebXR недоступен. Для прогулки на экране закройте меню.':'Для WebXR откройте мир по HTTPS или через localhost.'
   }
 
@@ -127,7 +142,7 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
       const x=gp.axes[i]||0,y=gp.axes[i+1]||0
       if(left){
         const length=Math.hypot(x,y)
-        if(length>.16){
+        if(length>.16&&!vr.orbit){
           // Turn the walking stick into the heading of the HMD. Limit speed
           // below the desktop sprint threshold for continuous motion in VR.
           const k=.72*(Math.min(1,length)-.16)/(.84*length)
@@ -141,16 +156,26 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
           // Pivot on the tracked head, even after physical room-scale steps.
           if(centered){
             offset.set(m[12],0,m[14]).applyMatrix4(origin)
-            w.pos.x=offset.x;w.pos.z=offset.z
+            const pivot=vr.orbit?feet:w.pos
+            pivot.x=offset.x;pivot.z=offset.z
           }
           centered=false
-          w.yaw+=Math.sign(x)*Math.PI/6
+          if(vr.orbit)orbitalYaw+=Math.sign(x)*Math.PI/6
+          else w.yaw+=Math.sign(x)*Math.PI/6
         }
       }
       const old=buttons.get(controller)??[]
       const down=gp.buttons.map(b=>b.pressed)
       const pressed=j=>down[j]&&!old[j]
+      if(vr.orbit){
+        if(!left&&pressed(3))choose(scales[(scales.indexOf(vr.scale)+1)%scales.length])
+        if(!left&&pressed(4))sim.voyage.hold()
+        if(!left&&pressed(5))returnToGround()
+        buttons.set(controller,down)
+        continue
+      }
       if(pressed(1))ui.act(left?'throw':'phase')
+      if(left&&pressed(3))ui.act("tide")
       if(!left&&pressed(3))choose(scales[(scales.indexOf(vr.scale)+1)%scales.length])
       if(pressed(4)){
         const riding=sim.rail.riding
@@ -167,21 +192,22 @@ export function createVR(sim,ui,renderer,scene,frame,desktop){
     // and the walker's feet move the reference space, never desktop head bob.
     const p=pose.transform.position
     if(!centered){anchor.set(p.x,0,p.z);centered=true}
-    origin.makeRotationY(-w.yaw)
-    offset.copy(anchor).applyMatrix4(origin).negate().add(w.pos)
+    origin.makeRotationY(vr.orbit?-orbitalYaw:-w.yaw)
+    offset.copy(anchor).applyMatrix4(origin).negate().add(vr.orbit?feet:w.pos)
     origin.setPosition(offset)
     head.fromArray(pose.transform.matrix).premultiply(origin)
     head.decompose(camera.position,camera.quaternion,camera.scale)
     camera.updateMatrixWorld()
     stereo.prepare(pose.views,origin,vr.scale)
-    tools.aim(source?xrFrame.getPose(source.targetRaySpace,space):null,origin)
+    tools.aim(source&&!vr.orbit?xrFrame.getPose(source.targetRaySpace,space):null,origin)
     const dimensions=vr.eyes.map(e=>e.width+'×'+e.height+' → '+e.viewport.z+'×'+e.viewport.w)
     const text=vr.scale+'% · '+[...new Set(dimensions)].join(' / ')+' на глаз'
     if(info!==text){info=text;notice(text)}
   }
   function render(){
     tools.update(camera)
-    stereo.draw()
+    if(vr.orbit)sim.voyage.space(renderer,null,sim.state,stereo)
+    else stereo.draw()
   }
   function tick(stamp,xrFrame){
     const session=xrFrame.session

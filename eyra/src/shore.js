@@ -45,7 +45,8 @@ export function waveMap(){
 
 // Shared by water vertices and the buoyant parts of the floating flowers.
 export const waveField=`
-uniform float clock, wind;
+uniform float clock, wind, rise;
+uniform vec2 streamStart[3];
 uniform vec4 ripples[6];
 float waveHeight(vec2 pos,out vec2 gradient,out float splash){
   // Evaluate the actual wave derivatives here. Screen derivatives of the
@@ -67,6 +68,19 @@ float waveHeight(vec2 pos,out vec2 gradient,out float splash){
     w+=ring*sin(d*14.);
     gradient+=dir/max(.03,length(dir))*ring*(14.*cos(d*14.)-12.*d*sin(d*14.));
     splash+=ring*27.;
+  }
+  if(rise>.0){
+    vec2 local=pos-modelMatrix[3].xz;
+    for(int i=0;i<3;i++){
+      vec2 q=local-streamStart[i];
+      float r=length(q);
+      float a=17.*r-7.*clock;
+      float scale=rise*exp(-1.12*r*r);
+      float offset=scale*(.037*sin(a)+.071);
+      w+=offset;
+      gradient+=q/max(.043,r)*(scale*.629*cos(a)-2.24*r*offset);
+      splash+=scale*(.45+.34*cos(a));
+    }
   }
   return w;
 }`
@@ -148,15 +162,33 @@ export function createShore(scene,terrain,b,u,index,low){
     shader.uniforms.waterTilt=u.tilt
     shader.uniforms.grainMap=u.waves
     shader.uniforms.waterLevel=u.level
+    shader.uniforms.pulse=u.rise
+    shader.uniforms.clock=u.clock
+    shader.uniforms.night=u.night
+    shader.uniforms.sunlight=u.sunlight
+    shader.uniforms.star=u.beamColor
     shader.vertexShader='varying vec3 localPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\nlocalPoint=(instanceMatrix*vec4(transformed,1.)).xyz;')
-    shader.fragmentShader='varying vec3 localPoint; uniform vec2 waterTilt; uniform float waterLevel; uniform sampler2D grainMap;\n'+shader.fragmentShader.replace(
+    shader.fragmentShader='uniform vec3 sunlight,star; uniform float pulse,clock,night; varying vec3 localPoint; uniform vec2 waterTilt; uniform float waterLevel; uniform sampler2D grainMap;\n'+shader.fragmentShader.replace(
       '#include <color_fragment>', `#include <color_fragment>
       float height=localPoint.y-waterLevel-dot(localPoint.xz,waterTilt);
       vec2 uvRock=localPoint.xz+localPoint.y*vec2(.094,-.38);
       float grit=texture2D(grainMap,uvRock*2.17).a-.5;
       float patina=texture2D(grainMap,uvRock*.38).a-.5;
-      diffuseColor.rgb*=(.54+.46*smoothstep(.0,.22,height))*(1.+.56*grit+.6*patina);`)
+      diffuseColor.rgb*=(.54+.46*smoothstep(.0,.22,height))*(1.+.56*grit+.6*patina);`).replace(
+      '#include <opaque_fragment>', `
+      float wetFilm=1.-smoothstep(.04,.47,height+.11*patina);
+      vec3 v=normalize(vViewPosition);
+      vec3 lightRay=mat3(viewMatrix)*sunlight;
+      vec3 spec=reflect(-v,normal);
+      float shine=pow(max(.0,dot(spec,lightRay)),59.);
+      vec3 toward=normalize(mat3(viewMatrix)*(vec3(.0,waterLevel+2.78,.0)-localPoint));
+      float wave=texture2D(grainMap,uvRock*.42-vec2(.043,.061)*clock).b;
+      float scatter=max(0.,dot(toward,normal));
+      outgoingLight+=wetFilm*(star*shine*.64+vec3(.002,.018,.021)*(1.-night));
+      outgoingLight+=vec3(.005,.33,.45)*pulse*(.24+.76*wetFilm)*scatter*(.54+1.37*wave);
+      outgoingLight+=vec3(.008,.49,.71)*pow(max(.0,dot(spec,toward)),7.)*wetFilm*(pulse+.194*night);
+      #include <opaque_fragment>`)
   }
   const rocks=new T.InstancedMesh(stone,mat,banks.length)
   rocks.position.set(b.x,b.y,b.z)
@@ -263,7 +295,7 @@ function garden(scene,terrain,b,u,index,low){
   geometry.boundingSphere.radius+=1.5
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{waterTilt:u.tilt,waterLevel:u.level,clock:u.clock,wind:u.wind,ripples:u.ripples,night:u.night})
+    Object.assign(shader.uniforms,{waterTilt:u.tilt,waterLevel:u.level,clock:u.clock,wind:u.wind,ripples:u.ripples,night:u.night,streamStart:u.streamStart,rise:u.rise})
     shader.vertexShader=`attribute vec2 motion;
       uniform vec2 waterTilt;
       uniform float waterLevel,night;
@@ -276,7 +308,7 @@ function garden(scene,terrain,b,u,index,low){
         float splash;
         transformed.y+=waterLevel+dot(waterTilt,position.xz)+waveHeight(p,gradient,splash);
       }
-      petalLight=motion.y*(.16+night*(.8+.17*cos(clock*1.41+p.y))); `)
+      petalLight=motion.y*(.16+night*(.8+.17*cos(clock*1.41+p.y))+rise*(.78+.57*sin(4.*clock+2.*p.y))); `)
     shader.fragmentShader='varying float petalLight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*petalLight;')
   }

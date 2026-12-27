@@ -1,8 +1,8 @@
 # Сфера
 
-[Открыть мир](https://krestnikov.org/vr_worlds/worlds/eyra/) · [Полёт со скатом](https://krestnikov.org/vr_worlds/worlds/eyra/?flight=1) · [Управление и физика](eyra/README.md)
+[Великий прилив](https://krestnikov.org/vr_worlds/worlds/eyra/?demo=1) · [Орбитальная станция](https://krestnikov.org/vr_worlds/worlds/eyra/?orbit=1) · [Открыть мир](https://krestnikov.org/vr_worlds/worlds/eyra/) · [Полёт со скатом](https://krestnikov.org/vr_worlds/worlds/eyra/?flight=1) · [Управление и физика](eyra/README.md)
 
-![Вид на долину](eyra/docs/eyra.jpg)
+![Ночь прилива](eyra/docs/surge.jpg)
 
 Ветка `sources/eyra` содержит редактируемые исходники планеты Сфера. Сайт собирается из ветки `main`, где мир занимает `worlds/eyra/`. Исходный идентификатор сохраняет старые закладки.
 

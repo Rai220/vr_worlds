@@ -37,23 +37,23 @@ export function createStereo(renderer,scene,sim,layer){
       eye.height=Math.round(v.height*k)
     })
   }
-  function draw(){
+  function draw(world=scene,state=sim.state){
     renderer.setRenderTargetFramebuffer(output,layer.framebuffer)
     try{
       for(const eye of eyes){
-        water.reflect(eye,true)
+        if(world===scene)water.reflect(eye,true)
         const v=eye.viewport
         output.viewport.copy(v)
         output.scissor.copy(v)
         if(optics){
-          optics.draw(scene,eye,sim.state,output)
+          optics.draw(world,eye,state,output)
           renderer.shadowMap.autoUpdate=false
           continue
         }
         const resize=eye.width!==v.z||eye.height!==v.w
         if(resize)image.setSize(eye.width,eye.height)
         renderer.setRenderTarget(resize?image:output)
-        renderer.render(scene,eye)
+        renderer.render(world,eye)
         renderer.shadowMap.autoUpdate=false
         if(resize){
           renderer.setRenderTarget(output)

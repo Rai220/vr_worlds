@@ -1,3 +1,4 @@
+import {createScattering} from './air.js'
 // Linear scene light is kept up to the last pass. Downsample it once per scale,
 // sharing the filtered pyramid between highlight diffusion and the local contrast filter.
 import * as T from 'three'
@@ -28,6 +29,8 @@ uniform sampler2D image, depths, glow0, glow1, glow2, glow3;
 uniform vec2 pixel, clipDist, sunAt;
 uniform float daylight, wet, flare, focal, falloff;
 uniform vec3 sunlight;
+uniform bool haveAir,space;
+uniform sampler2D volume;
 float viewZ(vec2 uv){
   float d=texture2D(depths,uv).x;
   return clipDist.x/(1.-d*(1.-clipDist.x/clipDist.y));
@@ -85,6 +88,10 @@ void main(){
   #ifndef HEADSET
     float ao=contact(z);
     c*=vec3(ao,ao*.93+.07,ao*.82+.18);
+    if(haveAir){
+      vec4 fog=texture2D(volume,uv0);
+      c=c*(1.-.52*fog.a)+fog.rgb;
+    }
     c+=shafts(z);
     vec2 v=uv0-.5;
     c*=1.-falloff*smoothstep(.04,.54,dot(v,v));
@@ -95,6 +102,12 @@ void main(){
   c*=mix(vec3(1.025,1.0,.965),vec3(.77,.94,1.065),toe*(.68+.32*daylight));
   c=mix(vec3(l),c,1.045);
   c+=aura*mix(.39,.155,daylight)+vec3(.0018,.0032,.005)*(.6+.4*wet);
+  if(!space){
+    float brightness=dot(c,vec3(.2126,.7152,.0722));
+    float shade=1.-smoothstep(.032,.49,brightness);
+    c*=mix(vec3(1.036,1.009,.986),vec3(.872,.941,1.),shade*daylight);
+    c*=.92+.14*smoothstep(.018,.27,brightness);
+  }
   c=film(c*mix(1.08,1.04,daylight));
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
@@ -124,6 +137,9 @@ export function createOptics(renderer,low,headset=false){
     glow2:layers[2].texture,glow3:layers[3].texture,pixel:new T.Vector2(),clipDist:new T.Vector2(),
     daylight:1,wet:0,sunAt:new T.Vector2(),sunlight:new T.Color(),flare:0,focal:0,falloff:.21
   })
+  const air=headset?null:createScattering(vertexShader,image)
+  cu.volume={value:air?.buffer.texture??null}
+  cu.haveAir={value:false};cu.space={value:false}
   const blur=pass(filter,fu),finish=pass(compose,cu,headset?{HEADSET:1}:{})
   const quad=new T.Mesh(plane,blur),post=new T.Scene()
   quad.frustumCulled=false
@@ -136,6 +152,13 @@ export function createOptics(renderer,low,headset=false){
     image.setSize(w,h)
     renderer.setRenderTarget(image)
     renderer.render(scene,camera)
+    cu.space.value=Boolean(s.space)
+    cu.haveAir.value=Boolean(air?.setup(s,camera,w,h))
+    if(cu.haveAir.value){
+      quad.material=air.material
+      renderer.setRenderTarget(air.buffer)
+      renderer.render(post,flat)
+    }
     let source=image
     quad.material=blur
     for(let i=0;i<layers.length;i++){
@@ -165,6 +188,7 @@ export function createOptics(renderer,low,headset=false){
     renderer.render(post,flat)
   }
   function dispose(){
+    air?.dispose()
     for(const resource of [image,...layers,plane,blur,finish])resource.dispose()
   }
   return {draw,dispose}

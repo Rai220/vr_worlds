@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import {starRadius} from './irradiance.js'
+import {createShower} from './sky_meteors.js'
 
 // Periodic fBm, so the weather can drift arbitrarily far. Generating a single
 // set of octave sums lets clouds and belts share the same small mipmapped tile.
@@ -118,6 +119,8 @@ const vertexShader = /* glsl */ `
 const fragmentShader = /* glsl */ `
   varying vec3 sight;
   uniform vec3 planet, sun, haze;
+  uniform bool vacuum;
+  uniform float surge, pulse;
   uniform mat3 inertial;
   uniform float rad, day, rain, mist, cloud, clock, drift;
   uniform sampler2D gas, noiseTile, ringMap;
@@ -227,7 +230,66 @@ const fragmentShader = /* glsl */ `
     return textureGrad(noiseTile,uv*repeatAt,dx*repeatAt,dy*repeatAt)-.5;
   }
 
-  vec3 gasColour(vec3 n,vec3 lightDir,out float topography){
+  // Sample the visible half of a thin luminous shell along the eye ray.
+  // Auroral arches follow magnetic, not geographic, latitudes. The dipole
+  // axis corotates with the gas and is tilted relative to Oron's spin.
+  vec3 polarEmission(vec3 d,vec3 centre,vec3 lightDir){
+    float facing=dot(d,centre);
+    if(facing<=0.)return vec3(0.);
+    vec3 b=(facing*d-centre)/sin(rad);
+    float b2=dot(b,b);
+    if(b2>1.065)return vec3(0.);
+    float spinAngle=clock*.00058*tau;
+    vec3 x=normalize(cross(vec3(.27,.41,-.87),spin));
+    vec3 z=cross(x,spin);
+    vec3 pole=normalize(spin+.108*(x*cos(spinAngle)+z*sin(spinAngle)));
+    vec3 base=b-d*sqrt(max(0.,1.-b2));
+    if(abs(dot(base,pole))<.777||dot(base,lightDir)>.28)return vec3(0.);
+    vec3 col=vec3(0.);
+    // Higher filaments map to slightly lower latitudes along the dipole.
+    for(int i=0;i<POLAR_STEPS;i++){
+      float h=(float(i)+.5)/float(POLAR_STEPS);
+      float r=1.002+h*.026;
+      float t2=r*r-b2;
+      if(t2<=.0)continue;
+      vec3 point=(b-d*sqrt(t2))/r;
+      float lat=abs(dot(point,pole));
+      vec2 u=vec2(dot(point,x),dot(point,z));
+      vec2 rim=normalize(u+vec2(1.e-6));
+      vec4 folds=textureLod(noiseTile,rim*.51+vec2(.008,.003)*clock,1.)-.5;
+      vec4 flux=textureLod(noiseTile,rim*3.08+folds.rg*.23-vec2(.023,.011)*clock,1.)-.5;
+      float L=lat-.938-.014*folds.r-.009*folds.g-.0026*flux.a-.009*h;
+      float core=exp(-abs(L)*324.)+.52*exp(-abs(L-.013-.018*folds.a)*399.);
+      float halo=exp(-abs(L)*48.);
+      float intensity=(.79+1.31*flux.g+.78*folds.a)*core+.19*halo;
+      vec3 tint=mix(vec3(.095,.98,.86),vec3(.55,.154,.98),smoothstep(.11,.79,h));
+      float energy=1.-smoothstep(-.24,.15,dot(point,lightDir));
+      float limb=1.32-.56*sqrt(t2);
+      col+=tint*energy*limb*intensity*(1.-h*h);
+    }
+    return col*(1.14+surge*1.45)/float(POLAR_STEPS);
+  }
+
+  // In-cloud discharges at shear fronts. The low-frequency flash is local
+  // to the storm cell. Small filaments are shaped by the same turbulent flow.
+  float discharge(vec2 uv,vec2 storm,vec4 whirl,vec4 fineNoise,float sunward){
+    float shear=.84*storm.y+.44*storm.x;
+    if(shear<.002)return 0.;
+    vec2 grid=uv*vec2(41.,31.);
+    vec2 id=floor(grid),q=fract(grid)-.5;
+    id.x=mod(id.x,41.);
+    vec3 seed=textureLod(noiseTile,id/37.,.0).rgb;
+    q+=.42*(seed.xy-.5);
+    float time=fract(clock*(.29+.11*seed.x)+seed.z*5.);
+    float glow=exp(-16.*abs(time-.32))+.39*exp(-28.*abs(time-.46));
+    float mask=exp(-19.*dot(q,q));
+    float channel=abs(q.x+q.y*(seed.g-.5)+.10*whirl.r+.052*fineNoise.g);
+    float arcs=exp(-112.*channel);
+    float light=(.74+.48*whirl.b+arcs*2.1)*mask;
+    return pulse*shear*glow*light*(1.-.79*smoothstep(-.09,.49,sunward))*(.76+2.32*surge);
+  }
+
+  vec3 gasColour(vec3 n,vec3 lightDir,out float topography,out float flashLight){
     vec3 east=normalize(cross(vec3(.27,.41,-.87),spin)),meridian=cross(east,spin);
     vec2 uv=vec2(atan(dot(n,east),dot(n,meridian)),2.*asin(clamp(dot(n,spin),-1.,1.)))/tau+.5;
     uv.x+=.401+clock*.00058;
@@ -237,7 +299,7 @@ const fragmentShader = /* glsl */ `
     vec4 jet=flow(uv,vec2(4.,6.));
     vec4 band=flow(uv+jet.ar*.006,vec2(12.,17.));
     uv+=jet.ar*vec2(.016,.011)+.006*band.rg;
-    vec2 storm=vec2(0.);
+    vec2 storm=vec2(0.),geographic=uv;
     uv=vortex(uv,vec2(.492,.748),vec2(.039,.037),-7.05,storm);
     uv=vortex(uv,vec2(.548,.707),vec2(.012,.016),3.2,storm);
     uv=vortex(uv,vec2(.342,.824),vec2(.019,.019),4.0,storm);
@@ -257,6 +319,7 @@ const fragmentShader = /* glsl */ `
     float lat=p.y+.024*large.r+.007*large.b+.009*whorl.r+.004*turbulent.b+.004*band.b;
     lat+=.003*jet.a;
     vec4 streak=flow(vec2(p.x,lat)+.003*turbulent.ra,vec2(24.,79.));
+    flashLight=discharge(geographic,storm,whorl,streak,dot(n,lightDir));
     float fine=flow(p+.002*streak.gr,vec2(47.,56.)).g;
     vec4 cumulus=field(n.xy*4.62+n.yz*3.8+jet.ga*.22);
     vec3 base=texture2D(gas,vec2(lat,.5)).rgb;
@@ -337,7 +400,8 @@ const fragmentShader = /* glsl */ `
     float t=facing-sqrt(max(0.,r*r-1.+facing*facing));
     vec3 n=normalize(t*d-centre);
     float mu=dot(n,lightDir),edge=clamp(1.+dot(d,n),0.,1.),relief;
-    vec3 deck=gasColour(n,lightDir,relief);
+    float lightning;
+    vec3 deck=gasColour(n,lightDir,relief,lightning);
     vec3 toMoon=-t*d-inertial*vec3(0.,moonRatio,0.);
     float along=dot(toMoon,lightDir),shadow=length(toMoon-lightDir*along);
     float penumbra=max(.0001,along*starSize);
@@ -358,17 +422,32 @@ const fragmentShader = /* glsl */ `
     vec3 surface=dark+diffuse+bounced+(.16+day*.36)*deck*twilight;
     surface*=1.-.13*edge*daylight;
     surface+=rim*(pow(edge,4.)*.41+pow(edge,15.)*.68);
-    // Polar ovals on the giant, most apparent on its dark limb.
-    float latitude=abs(dot(n,spin));
-    float magnetic=smoothstep(.93,.962,latitude)*(1.-daylight);
-    if(magnetic>.005){
-      vec4 fluxTube=textureLod(noiseTile,n.xz*1.72+.003*clock,1.)-.5;
-      float separation=abs(latitude-.968-.010*fluxTube.a);
-      float glow=exp(-separation*169.)*(.58+fluxTube.g);
-      surface+=vec3(.092,.367,.484)*glow*magnetic;
-    }
+    surface+=vec3(.64,.80,1.22)*lightning;
     surface=mix(surface,sky,day*.085);
     return mix(sky,surface,smoothstep(-aa,aa,disc));
+  }
+
+  // Beyond the traversable basin, low stratus disappears into the air column
+  // at the true horizon. This layer is only visible above the valley.
+  vec3 cloudSea(vec3 d,float height,float light){
+    float distanceToCloud=max(1.,cameraPosition.y-83.)/max(.03,-d.y);
+    vec2 uv=(cameraPosition.xz+d.xz*distanceToCloud)*.00027+vec2(drift,.17*drift);
+    vec4 soft=field(uv);
+    vec2 wave=uv*vec2(3.41,4.8)+.14*soft.ar;
+    vec4 cell=field(wave);
+    vec4 fray=field(wave*2.54+.09*cell.bg);
+    float coverage=.73+soft.a+.32*soft.b+.52*cell.r-.46*cell.b+.19*fray.r;
+    float band=smoothstep(.06,.95,coverage);
+    float shadow=field(wave+sun.xz*.057).r+.46*cell.b+.18*fray.b;
+    float direct=clamp(.53+1.06*(cell.r-shadow)+.52*cell.a,.0,1.);
+    vec3 shade=mix(vec3(.059,.094,.182),vec3(.364,.558,.72),day);
+    vec3 glow=mix(vec3(.207,.261,.41),vec3(1.05,.985,.924),day);
+    shade=mix(shade,vec3(.39,.192,.31),.69*dusk);
+    glow=mix(glow,vec3(1.01,.48,.25)+vec3(.52,.38,.19)*light,dusk);
+    vec3 tinted=mix(shade,glow,direct);
+    vec3 clouds=mix(shade*.93,tinted,band);
+    vec3 air=mix(haze,mix(shade,glow,.44),.8*height);
+    return mix(air,clouds,smoothstep(.024,.205,-d.y)*height*.74);
   }
 
   vec3 weather(vec3 sky,vec3 d,float glare){
@@ -405,7 +484,7 @@ const fragmentShader = /* glsl */ `
     vec3 litCloud=mix(vec3(.855,.328,.534),peach,smoothstep(.04,.42,glare));
     ink=mix(ink,mix(vec3(.21,.116,.311),vec3(.73,.208,.155),glare),dusk*.84);
     pearl=mix(pearl,litCloud+vec3(.48,.39,.21)*glare,dusk);
-    float strength=clamp(.146+.51*cloud+.23*dusk+.11*bank,0.,.58);
+    float strength=clamp(.15+.51*cloud+.23*dusk+.11*bank,0.,.58);
     vec3 streaks=mix(sky,pearl,veil*strength);
     vec3 puff=mix(ink,pearl,light);
     puff+=vec3(.60,.38,.17)*glare*day*(1.-mass);
@@ -418,6 +497,24 @@ const fragmentShader = /* glsl */ `
   void main() {
     vec3 d = normalize(sight);
     vec3 fixedDir = inertial * d;
+    float orbit=length(planet+vec3(0.,moonRatio,0.));
+    if(vacuum){
+      // No air mass, ground horizon or day-side extinction in orbit. Render
+      // the star before the giant and its rings for natural occultation.
+      float sep=length(sun-d);
+      float aa=max(.00001,.55*fwidth(sep));
+      float core=1.-smoothstep(starSize-aa,starSize+aa,sep);
+      vec3 vacuumSky=galaxy(fixedDir);
+      vec3 beam=vec3(1.,.86,.68)*sqrt(starlight);
+      vacuumSky+=beam*(.14*exp(-14.*sep)+.89*exp(-148.*sep));
+      vacuumSky=mix(vacuumSky,vec3(3.8,3.43,3.01),core);
+      vacuumSky=gasSystem(vacuumSky,fixedDir,inertial*planet,inertial*sun,orbit);
+      vacuumSky+=polarEmission(fixedDir,inertial*planet,inertial*sun);
+      vacuumSky=ringSystem(vacuumSky,fixedDir,inertial*planet,inertial*sun,orbit);
+      gl_FragColor=sRGBTransferEOTF(vec4(max(vacuumSky,vec3(0.)),1.));
+      #include <colorspace_fragment>
+      return;
+    }
     float h = max(0.,d.y);
     float sep = length(sun-d);
     float glare = exp(-2.75*sep);
@@ -426,6 +523,13 @@ const fragmentShader = /* glsl */ `
     vec3 blue = mix(horizonColour,vec3(.015,.595,.755),1.-exp(-6.6*h));
     blue = mix(blue,vec3(.035,.165,.34),pow(h,1.05));
     vec3 night = mix(vec3(.072,.137,.28),vec3(.012,.033,.098),1.-exp(-3.65*h));
+    // Angle-dependent Rayleigh scattering. The horizontal path remains
+    // diffuse; at altitude a deeper blue returns away from the solar plane.
+    float elevation=smoothstep(52.,288.,cameraPosition.y);
+    float sunAngle=dot(d,sun);
+    float phase=.75*(1.+sunAngle*sunAngle);
+    blue*=mix(1.,.62+.38*phase,smoothstep(.08,.84,h));
+    blue*=1.-.15*elevation*h;
     vec3 sky = mix(night,blue,day);
     // Successive scattering layers. Facing the star is warmest; the
     // anti-solar horizon retains the rose band above the shadow of the moon.
@@ -439,7 +543,12 @@ const fragmentShader = /* glsl */ `
     glow = mix(glow,purple,smoothstep(.112,.385+.39*forward,h));
     glow = mix(glow,mix(vec3(.031,.067,.204),vec3(.053,.205,.38),morning),smoothstep(.29,.84+.07*forward,h));
     glow += vec3(1.,.58,.20)*forward*exp(-h*4.)*.81;
-    glow = mix(glow,night,back*.69*(1.-smoothstep(.025,.15,h)));
+    // The anti-solar shadow rises as the star disappears. A rose boundary
+    // stays above it, distinct from the forward glow in the aerosol layer.
+    float shadowHeight=clamp(.069-.72*sun.y,.025,.23);
+    glow=mix(glow,night,back*.72*(1.-smoothstep(.0,shadowHeight,h)));
+    float belt=(h-shadowHeight-.026)*18.;
+    glow+=back*vec3(.22,.087,.098)*exp(-belt*belt);
     sky = mix(sky,glow,dusk);
     sky += planetGlow*vec3(.21,.118,.07)*(1.-day)*pow(max(0.,dot(d,planet)),5.);
     float deepNight=1.-smoothstep(.005,.46,day);
@@ -447,12 +556,17 @@ const fragmentShader = /* glsl */ `
     float visible=smoothstep(-.045,.01,sun.y)*visibleStar;
     float sunGlow=visible*sqrt(starlight);
     vec3 beam=mix(vec3(1.,.61,.20),vec3(1.,.28,.075),dusk);
-    sky += sunGlow*beam*(.16*glare+.48*exp(-11.*sep)+.78*exp(-47.*sep));
-    float orbit=length(planet+vec3(0.,moonRatio,0.));
+    sky += sunGlow*beam*(.143*glare+.49*exp(-11.*sep)+.78*exp(-47.*sep));
+    // Forward scattering in the high ice veil, with weak spectral separation
+    // at the 22 degree halo. Keep the angular size of the stellar disk.
+    vec3 halo=(vec3(.378,.385,.395)-sep)*63.;
+    float ice=.36+.64*smoothstep(-.25,.25,field(d.xz*.69+drift*.12).g);
+    sky+=vec3(.144,.154,.205)*exp(-halo*halo)*sunGlow*(1.-rain)*ice*(1.-dusk*.73);
     sky = gasSystem(sky,fixedDir,inertial*planet,inertial*sun,orbit);
+    sky+=polarEmission(fixedDir,inertial*planet,inertial*sun);
     sky = ringSystem(sky,fixedDir,inertial*planet,inertial*sun,orbit);
     if(deepNight>0.){
-      float strength=deepNight*(1.-.54*planetGlow)*(1.-.85*rain);
+      float strength=deepNight*(1.-.54*planetGlow)*(1.-.85*rain)*(1.+surge*.43);
       sky+=aurora(d)*strength*exp(-2.4*max(max(sky.r,sky.g),sky.b));
     }
     if (meteor > .001) {
@@ -462,9 +576,11 @@ const fragmentShader = /* glsl */ `
       sky += meteor*mix(vec3(1.,.55,.25),vec3(.75,1.,.95),k)*k*k*(exp(-off*off*2.2e5)*1.6+exp(-off*160.)*.22)*(1.-day*.8);
     }
     float shade=1.-smoothstep(.0,.97,rain);
-    float disc=1.-smoothstep(starSize*.83,starSize*1.26,sep);
+    float edge=max(starSize*.15,.58*fwidth(sep));
+    float disc=1.-smoothstep(starSize-edge,starSize+edge,sep);
     float solarMask=(1.-smoothstep(cos(rad)-.0004,cos(rad)+.0004,dot(planet,d)));
-    sky = weather(sky,d,glare*visibleStar);
+    vec3 upper=weather(sky,d,glare*visibleStar);
+    sky=mix(sky,upper,smoothstep(-.004,.056,d.y));
     sky += flash*vec3(.36,.42,.6)*(.3+.7*exp(-h*2.));
     sky += vec3(1.,.57,.21)*sunGlow*shade*(.39*exp(-7.*sep)+.52*exp(-79.*sep));
     // The fog on the mountain faces also veils the sky immediately above
@@ -472,7 +588,13 @@ const fragmentShader = /* glsl */ `
     float valley=1.-smoothstep(.22,.83,h);
     float fog=.064*cloud+rain*(.25+.44*valley)+mist*(.35+.55*valley);
     sky=mix(sky,haze,min(fog,.978));
-    sky = mix(haze,sky,1.-exp(-mix(17.,47.,dusk)*h));
+    float height=elevation;
+    vec3 horizon=haze;
+    if(height>.001&&d.y<.39)horizon=cloudSea(d,height,forward);
+    float apparent=d.y+.009*height;
+    // Finite thickness softens the horizon seen from above the clouds.
+    float column=.5*(apparent+sqrt(apparent*apparent+.00091*height));
+    sky=mix(horizon,sky,1.-exp(-mix(17.,37.,dusk)*column));
     sky += vec3(1.,.74,.39)*solarMask*visible*shade*.59*exp(-128.*sep);
     sky = mix(sky,vec3(1.82,1.67,1.44),disc*shade*solarMask*step(0.,d.y));
     gl_FragColor = sRGBTransferEOTF(vec4(max(vec3(0.),sky),1.));
@@ -480,11 +602,13 @@ const fragmentShader = /* glsl */ `
   }
 `
 
-export function createSky(scene) {
+export function createSky(scene,low=false) {
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
   let seed = 721
   const rotation = new THREE.Matrix4()
   const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
   const uniforms = {
+    vacuum:{value:false}, surge:{value:0}, pulse:{value:reduced?.12:1},
     inertial: { value: new THREE.Matrix3() },
     planet: { value: new THREE.Vector3() },
     sun: { value: new THREE.Vector3() },
@@ -500,20 +624,23 @@ export function createSky(scene) {
   const mesh = new THREE.Mesh(
     new THREE.SphereGeometry(1, 32, 16),
     new THREE.ShaderMaterial({
-      uniforms, vertexShader, fragmentShader,
+      uniforms, vertexShader, fragmentShader, defines:{POLAR_STEPS:low?3:6},
       side: THREE.BackSide, depthWrite: false, toneMapped: false,
     }),
   )
   mesh.frustumCulled = false
   mesh.renderOrder = 9999
   scene.add(mesh)
+  const shower=createShower(scene,low,reduced)
   let nextMeteor=9,meteorStart=-9,meteorLife=1
   const heading=new THREE.Vector3(),aim=new THREE.Vector3()
-  return function updateSky({ time, planet, radius, sun, day, cloud, rain, mist, fogColor, wind, axis, stellar = 0,
-      dusk, rising, sunlight, visibleStar, planetGlow, albedo, moonRatio, flash = 0 }) {
+  return function updateSky({ time, planet, radius, sun, day=0, cloud=0, rain=0, mist=0, fogColor, wind=0, axis, stellar = 0,
+      dusk=0, rising=false, sunlight=1, visibleStar=1, planetGlow=0, albedo=.58, moonRatio=0, flash=0, surge=0, vacuum=false }) {
+    uniforms.vacuum.value=vacuum
+    uniforms.surge.value=surge
     uniforms.flash.value=flash
     // Ring debris on decaying orbits. Real time, purely decorative.
-    if(time>nextMeteor){
+    if(!vacuum&&time>nextMeteor){
       meteorStart=time;meteorLife=.7+Math.random()*.9
       nextMeteor=time+(day>.6?26:7)*(.5+Math.random())
       const a=Math.random()*6.28,h=.35+Math.random()*.5
@@ -526,7 +653,7 @@ export function createSky(scene) {
       uniforms.meteorB.value.copy(heading).addScaledVector(aim,age*.55).normalize()
       uniforms.meteorA.value.copy(heading).addScaledVector(aim,Math.max(0,age*.55-.17)).normalize()
     }
-    uniforms.dusk.value=dusk
+    uniforms.dusk.value=vacuum?0:dusk
     uniforms.morning.value=Number(rising)
     uniforms.starlight.value=sunlight
     uniforms.visibleStar.value=visibleStar
@@ -537,13 +664,14 @@ export function createSky(scene) {
     if (axis) uniforms.inertial.value.setFromMatrix4(rotation.makeRotationAxis(axis, -stellar))
     uniforms.planet.value.copy(planet)
     uniforms.sun.value.copy(sun)
-    uniforms.haze.value.copy(fogColor).convertLinearToSRGB()
+    if(fogColor)uniforms.haze.value.copy(fogColor).convertLinearToSRGB()
     uniforms.rad.value = radius
-    uniforms.day.value = day
+    uniforms.day.value = vacuum ? 0 : day
     uniforms.rain.value = rain
     uniforms.mist.value = mist
     uniforms.cloud.value = cloud
     uniforms.drift.value += (time - uniforms.clock.value) * (.00022 + .00017 * wind)
     uniforms.clock.value = time
+    shower(time,surge,vacuum,planet,radius,moonRatio,uniforms.inertial.value,rain,day)
   }
 }

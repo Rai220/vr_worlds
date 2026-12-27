@@ -8,7 +8,10 @@ const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x))
 function atmosphere(ctx) {
   const mix = ctx.createGain()
   mix.gain.value=0
-  mix.connect(ctx.destination)
+  const master=ctx.createGain()
+  master.gain.value=0
+  mix.gain.value=1
+  mix.connect(master).connect(ctx.destination)
   const noise = ctx.createBuffer(2,Math.ceil(ctx.sampleRate*4.8),ctx.sampleRate)
   const gust = ctx.createBuffer(2,noise.length,ctx.sampleRate)
   for(let channel=0;channel<2;channel++){
@@ -46,9 +49,9 @@ function atmosphere(ctx) {
     level.gain.value=.18
     distant.connect(echo).connect(filter('lowpass',1920,.3)).connect(level).connect(pan(mix,side*.52))
   }
-  function bed(buffer,type,hz,q,rate) {
+  function bed(buffer,type,hz,q,rate,bus=mix) {
     const src=ctx.createBufferSource(), eq=filter(type,hz,q)
-    const gain=ctx.createGain(), stereo=pan(mix,0)
+    const gain=ctx.createGain(), stereo=pan(bus,0)
     gain.gain.value=0
     src.buffer=buffer
     src.loop=true
@@ -62,6 +65,10 @@ function atmosphere(ctx) {
   const rain=bed(noise,'bandpass',3250,.67,.82)
   const embers=bed(gust,'bandpass',264,.54,1.15)
   const wheels=bed(gust,'bandpass',150,.7,.7),hiss=bed(noise,'bandpass',1500,.5,.9)
+  const cataract=bed(noise,'bandpass',1350,.72,.75)
+  const current=bed(gust,'lowpass',350,.78,1.28)
+  const blower=bed(gust,'bandpass',85,1.71,.71,master)
+  const relay=bed(noise,'bandpass',1370,4,.89,master)
   let nextJoint=0
   let nextCall=1.24,nextChime=2.85,nextDrop=0,nextCrack=0,last=-1,foot=1
   let wet=0,gravity=4
@@ -121,6 +128,22 @@ function atmosphere(ctx) {
     if(t-last<.05) return
     last=t
     const pos=s.camera.position, right=s.camera.matrixWorld.elements
+    // At the orbital viewport the only sounds are on-board ventilation and
+    // the rotating machinery. Surface sounds pass through a separate bus.
+    mix.gain.setTargetAtTime(s.space?0:1,t,.19)
+    blower.level.setTargetAtTime(s.space?.28:0,t,.23)
+    blower.hz.setTargetAtTime(69+9*Math.sin(t*.61),t,.16)
+    relay.level.setTargetAtTime(s.space?.033:0,t,.29)
+    relay.hz.setTargetAtTime(527+85*Math.sin(t*.94),t,.13)
+    if(s.space)return
+    const fromFall=Math.hypot(pos.x+61,pos.z+101,.64*(pos.y-s.islandY+10))
+    const falls=1/(1+(fromFall/19)**2)
+    const wave=1/(1+(Math.hypot(pos.x+3,pos.z+4)/8)**2)
+    const lift=wave*s.surge
+    current.level.setTargetAtTime(.41*falls+.26*lift,t,.13)
+    current.hz.setTargetAtTime(148+174*lift+210*falls,t,.14)
+    cataract.level.setTargetAtTime(.138*falls+.078*lift,t,.19)
+    cataract.pan.setTargetAtTime(clamp(((-61-pos.x)*right[0]+(-101-pos.z)*right[2])/Math.max(fromFall,.1),-1,1)*falls,t,.16)
     const dx=2.6-pos.x, dz=1-pos.z
     const dist=Math.hypot(dx,dz)
     const warmth=1/(1+.11*dist*dist)
@@ -205,7 +228,7 @@ function atmosphere(ctx) {
       }
     }
   }
-  return {mix,update,event}
+  return {mix:master,update,event}
 }
 
 export function createAudio() {

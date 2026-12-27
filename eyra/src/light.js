@@ -1,6 +1,6 @@
 import * as T from 'three'
 const C=n=>new T.Color(n)
-export function createLight(scene,low){
+export function createLight(scene,low,ultra=false){
   scene.fog=new T.FogExp2(0xffd9ab,.0058)
   // Only the stronger beam casts a real-time shadow. The other still supplies
   // diffuse and specular lighting from its own azimuth and elevation.
@@ -11,9 +11,11 @@ export function createLight(scene,low){
   const shadow=key.shadow
   Object.assign(shadow.camera,{left:-39,bottom:-39,right:39,top:39,near:1,far:240})
   shadow.camera.updateProjectionMatrix()
-  shadow.mapSize.setScalar(low?1024:2048)
-  shadow.normalBias=.05
+  shadow.mapSize.setScalar(ultra?4096:low?1024:2048)
+  shadow.normalBias=.033
   shadow.bias=-.00017
+  const tide=new T.PointLight(0x43faff,0,12,1.78)
+  scene.add(tide)
   const night=C(0x192443), sunset=C(0xff976d), sunrise=C(0xffb488), noon=C(0x92c3dc), mist=C(0x9cb4bf)
   const lightSky=C(0xcbebff),darkSky=C(0x546fae), soil=C(0xc49c79),darkSoil=C(0x54618d)
   const warm=C(0xff9867), skyDusk=C(0xffc09e), duskSoil=C(0xb96b61), cool=C(0xadcbf9)
@@ -28,6 +30,8 @@ export function createLight(scene,low){
   }
   return function light(s) {
     const {camera,day,rain,sun,airMass,dusk,planetLight,direct,sunlight}=s
+    tide.position.set(-3,3.8+.84*Math.sin(s.time*1.4),-4)
+    tide.intensity=(s.surge||0)*(21-13*s.day)
     const cloud=Math.max(rain,s.mist*.85)
     const sunsetColor=s.rising?sunrise:sunset
     // Camera exposure adapts to the loss of daylight. The physical irradiance
@@ -52,11 +56,12 @@ export function createLight(scene,low){
     // Short wavelengths are preferentially scattered out of the direct beam.
     starTint.setRGB(1,.95*Math.exp(-.048*airMass),.86*Math.exp(-.125*airMass))
     s.starTint=starTint
+    s.key=key
     const primary=starPower>=planetPower
     beam(primary?key:fill,sun,starTint,starPower,camera.position)
     beam(primary?fill:key,s.reflectedDir,planetTint,planetPower,camera.position)
     // The star is a point, Oron is a lamp fifty degrees wide: its shadows melt.
-    shadow.radius=primary?1.7:7
+    shadow.radius=primary?2.1:6.2
     // Wrap light around objects from the whole lit part of the giant's disk.
     const area=nightFill*(1-day)
     hemi.position.set(0,1,0).addScaledVector(s.reflectedDir,1.6*area).normalize()

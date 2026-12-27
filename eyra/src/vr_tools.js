@@ -75,5 +75,5 @@ export function vrTools(scene,walker){
     until=0
     ray.visible=ring.visible=banner.visible=false
   }
-  return {aim,land,notice,update,hide}
+  return {aim,land,notice,update,hide,placeBanner(world){world.add(banner)}}
 }

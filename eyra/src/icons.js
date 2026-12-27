@@ -1,4 +1,6 @@
 const paths={
+  surge:'<path d="M7 13c0-3 5-10 5-10s5 7 5 10a5 5 0 0 1-10 0Zm-4 8c3-3 6 1 9 0s6-2 9 0"/>',
+  orbiting:'<circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="12" ry="3.2" transform="rotate(-37 12 12)"/>',
   stars:'<path d="m10 3 2.4 6.6L19 12l-6.6 2.4L10 21l-2.4-6.6L1 12l6.6-2.4Z"/><path d="M19 2v6m-3-3h6M19 17v5m-2.5-2.5h5"/>',
   flight:'<path d="M2 5c4 1 7 1 10 5 3-4 6-4 10-5-2 3-5 8-8 8l-2 6-2-6c-3 0-6-5-8-8Z"/><path d="M12 16q0 5-3 6"/>',
   train:'<path d="M7 3h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM4 10h16M12 3v7M8 17l-3 4m11-4 3 4"/><path stroke-width="2.6" d="M8 13.5h0m8 0h0"/>',

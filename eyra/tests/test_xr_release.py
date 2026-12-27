@@ -12,7 +12,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 def run(browser, url):
     local = url.startswith("file:")
-    label = "local" if local else "pages"
+    label = "local" if local else "public" if url.startswith("https:") else "pages"
     page = browser.new_page(viewport={"width": 1360, "height": 740}, offline=local)
     page.set_default_timeout(30000)
     errors = []
@@ -96,6 +96,20 @@ def run(browser, url):
         report["last_size"] = page.locator("#vr-size").text_content()
         page.wait_for_timeout(370)
         page.screenshot(path=OUT / (label + "-menu.jpg"), type="jpeg", quality=96)
+        page.locator("#vr-orbit").click()
+        page.wait_for_function("device.activeSession && document.body.classList.contains('voyaging')")
+        page.wait_for_timeout(950)
+        station = page.screenshot(path=OUT / (label + "-orbit.jpg"), type="jpeg", quality=95)
+        a, b = np.split(np.array(Image.open(io.BytesIO(station)), float), 2, axis=1)
+        report["station_ipd_diff"] = float(np.abs(a-b).mean())
+        assert 0.2 < report["station_ipd_diff"] < 85 and min(a.std(), b.std()) > 12
+        press("cross")
+        page.wait_for_selector("#cinema.held",state="attached")
+        press("circle")
+        page.wait_for_function("!document.body.classList.contains('voyaging')")
+        session_end()
+        assert page.evaluate("document.querySelector('#world').getContext('webgl2').getError()") == 0
+        open_panel()
         page.evaluate("window.failFloor=true")
         start()
         page.wait_for_function("window.failedSessionClosed && !device.activeSession")
@@ -131,7 +145,10 @@ with sync_playwright() as pw:
             "--use-angle=swiftshader",
         ],
     )
-    run(b, (ROOT / "eyra.html").as_uri())
-    with serve() as base:
-        run(b, base + "worlds/eyra/")
+    if len(sys.argv)>1:
+        run(b, sys.argv[1])
+    else:
+        run(b, (ROOT / "eyra.html").as_uri())
+        with serve() as base:
+            run(b, base + "worlds/eyra/")
     b.close()

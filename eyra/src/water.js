@@ -1,3 +1,4 @@
+import {createTides} from './tide.js'
 import {createShore, waveMap, waveField} from './shore.js'
 import * as T from 'three'
 import {clamp, horizon} from './physics.js'
@@ -92,6 +93,9 @@ varying float splash;
 uniform sampler2D mirror, floorMap, waves;
 uniform vec3 sunlight, haze, beamColor, reflectedDir, lake;
 uniform float reflectedPower, invWidth, night, fogDensity;
+uniform float rise, response, flow;
+uniform vec3 impact;
+uniform vec2 streamStart[3];
 uniform vec2 tilt;
 uniform float clock, wind, reflected, day, rain;
 float hash(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
@@ -239,6 +243,29 @@ void main(){
   float sparks=smoothstep(.75,.98,cap.a)*.8+smoothstep(.69,.95,crossSea.a)*.7;
   vec3 glow=mix(vec3(.006,.41,1.),vec3(.016,1.,.78),a.a);
   col+=glow*night*(energy*(.15+sparks*4.2)+.41*foam+.074*caustic);
+  // A three-armed luminous vortex marks the jet roots on the sloping water.
+  if(rise>.0){
+    float d=length(local);
+    float pangle=atan(local.y,local.x)-flow;
+    float interference=sin(d*12.-clock*4.7+sin(pangle*2.+t));
+    float angle=pangle*3.+d*3.7-6.6+.21*interference;
+    float churn=0.;
+    for(int i=0;i<3;i++){
+      float offset=length(local-streamStart[i]);
+      float crest=pow(.5+.5*sin(offset*22.-clock*6.+cap.a*2.),4.);
+      churn+=exp(-offset*offset*2.6)*(.23+crest);
+    }
+    float wave=.5+.5*cos(angle+.32*lace);
+    float wake=exp(-.29*d*d);
+    float filament=pow(wave,14.)+.54*pow(.5+.5*cos(2.*angle),28.);
+    col+=rise*vec3(.021,1.32,1.78)*(wake*(.17+filament)+.19*caustic);
+    col+=rise*churn*mix(vec3(.08,1.4,1.68),vec3(2.3,1.69,.58),smoothstep(.38,.91,crossSea.a));
+    col+=rise*vec3(1.8,.72,.18)*pow(wave,68.)*wake;
+    col+=rise*vec3(.07,1.07,1.65)*pow(.5+.5*interference,8.)*exp(-.56*d);
+    float impactDistance=length(local-impact.xz)-impact.y*2.27;
+    col+=response*vec3(2.3,1.14,.5)*exp(-impactDistance*impactDistance*17.);
+    col+=rise*vec3(.04,.64,.92)*foam*(.52+cap.b);
+  }
   col=mix(haze,col,exp(-dist*dist*fogDensity*fogDensity));
   gl_FragColor=vec4(col,smoothstep(.001,.225,depth+.065*(lace-.5)+.076*(fringe-.5)));
   #include <colorspace_fragment>
@@ -265,7 +292,7 @@ function swim(b,t){
 
 export function createWater(scene,terrain,renderer,low) {
   const hdr=!low&&renderer.extensions.has('EXT_color_buffer_float')
-  const target=new T.WebGLRenderTarget(low?384:768,low?256:512,{type:hdr?T.HalfFloatType:T.UnsignedByteType})
+  const target=new T.WebGLRenderTarget(low?384:960,low?256:640,{type:hdr?T.HalfFloatType:T.UnsignedByteType})
   const mirrorCam=new T.PerspectiveCamera(), matrix=new T.Matrix4()
   const ripples=Array.from({length:6},()=>new T.Vector4(0,0,-10,0))
   const group=new T.Group()
@@ -298,6 +325,11 @@ export function createWater(scene,terrain,renderer,low) {
     u.waves={value:waves}
     u.swimmer={value:Array.from({length:count},()=>new T.Vector4())}
     u.swimming={value:Array.from({length:count},()=>new T.Vector4())}
+    u.streamStart={value:Array.from({length:3},()=>new T.Vector2())}
+    u.rise={value:0}
+    u.flow={value:0}
+    u.response={value:0}
+    u.impact={value:new T.Vector3()}
     u.floorMap={value:createShore(scene,terrain,b,u,index,low)}
     if(!low)Object.assign(u,T.UniformsUtils.clone(T.UniformsLib.lights))
     const mesh=new T.Mesh(geom,new T.ShaderMaterial({
@@ -311,7 +343,9 @@ export function createWater(scene,terrain,renderer,low) {
     group.add(mesh)
     return Object.assign(b,{mesh,u})
   })
+  const tides=createTides(scene,basins,renderer,low)
   const point=new T.Vector3(), normal=new T.Vector3(),look=new T.Vector3(),plane=new T.Plane()
+  const previousEye=new T.Vector3(),previousRotation=new T.Quaternion()
   let frame=0,prevBasin=null,basin
   function update(s,dt) {
     const c=s.camera
@@ -338,6 +372,7 @@ export function createWater(scene,terrain,renderer,low) {
       if(dist<34)swim(b,s.time)
       if(dist<near){near=dist;basin=b}
     }
+    tides(s,dt)
   }
   // Keep one water simulation. Render its reflection immediately before each eye.
   function reflect(c,stereo=false) {
@@ -351,7 +386,11 @@ export function createWater(scene,terrain,renderer,low) {
     if (dist<.03)return
     b.u.reflected.value=1
     frame++
-    if (!stereo&&frame%(low?4:2)&&prevBasin===b)return
+    // Do not reuse an old frustum during fast panning or a camera cut.
+    const stable=previousEye.distanceToSquared(c.position)<.033&&Math.abs(previousRotation.dot(c.quaternion))>.9993
+    if (!stereo&&frame%(low?4:2)&&prevBasin===b&&stable)return
+    previousEye.copy(c.position)
+    previousRotation.copy(c.quaternion)
     prevBasin=stereo?null:b
     // Reflect the view at the moving free surface. Oblique near plane clips the bed.
     mirrorCam.copy(c)

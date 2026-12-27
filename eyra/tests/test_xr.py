@@ -287,6 +287,31 @@ def check(page):
             if scale == 125:
                 stereo("supersampling")
         stop()
+        # A second entry uses a stationary observer. The tracked camera is
+        # never driven by the desktop cinematic route.
+        if not page.locator("#vr-orbit").is_visible():
+            page.locator("#vr-open").click()
+        page.locator("#vr-orbit").click()
+        page.wait_for_function("sim.vr.orbit&&sim.vr.eyes.length===2&&sim.state.space")
+        page.wait_for_timeout(690)
+        report["orbit_stereo"]=stereo("station")
+        assert js("return !renderer.getContext().getError()")
+        def orbit_button(name,condition):
+            js("c.right.updateButtonValue('"+name+"',1)")
+            page.wait_for_function(condition)
+            js("c.right.updateButtonValue('"+name+"',0)")
+            page.wait_for_timeout(275)
+        orbit_button("cross","sim.voyage.paused")
+        orbit_button("cross","!sim.voyage.paused")
+        orbit_button("circle","!sim.vr.orbit&&!sim.state.space")
+        frames(3)
+        press("left","thumbstick")
+        assert js("return sim.highTide")
+        page.wait_for_function("sim.state.surge>.8")
+        report["tide_stereo"]=stereo("rising")
+        press("left","thumbstick")
+        assert js("return !sim.highTide")
+        stop()
         js("window.failFloor=true")
         start()
         page.wait_for_function(

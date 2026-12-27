@@ -3,6 +3,7 @@
 // scale height RT/g, so towers grow by half between the heavy and light phases.
 import * as T from 'three'
 import {horizon,axis,clamp} from './physics.js'
+import {buildCumulus} from './sky_volume.js'
 const V=T.Vector3,{smoothstep,lerp}=T.MathUtils
 const domain=900,base=92
 
@@ -119,6 +120,7 @@ const shaftFragment=`
   }`
 
 export function createClouds(scene,low,sound){
+  const cumulus=buildCumulus(scene,low)
   const roll=random(8817),count=low?10:17,each=low?13:22
   const cells=Array.from({length:count},(_,i)=>{
     const a=i*2.39996,d=95+330*Math.sqrt((i+.5)/count),size=.75+roll()*.65
@@ -206,6 +208,12 @@ export function createClouds(scene,low,sound){
   let driftX=0,driftZ=0,first=true
   const state={bolts:0,flash:0}
   function update(s,dt){
+    cumulus(s,dt)
+    if(s.vacuum){
+      mesh.visible=bolt.visible=false
+      for(const shaft of shafts)shaft.mesh.visible=false
+      return
+    }
     const c=s.camera.position,u=uniforms
     driftX+=s.windVector.x*dt*.9;driftZ+=s.windVector.z*dt*.9
     u.clock.value=s.time

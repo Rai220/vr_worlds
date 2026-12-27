@@ -27,7 +27,7 @@ const range=key=>{
   return `<label class="range"><span>${label}</span><output id="${key}Read"></output><input aria-label="${label}" type="range" min="${min}" max="${max}" step="${step}" data-range="${key}"></label>`
 }
 const title=text=>`<div class="panel-title"><h2>${text}</h2><button aria-label="Закрыть" class="x" data-action="close">${icon('close',23)}</button></div>`
-const actions=[['W A S D','Идти'],['Shift','Бежать'],['Пробел','Прыгнуть'],['F','Бросить шар'],['E','Поезд, приборы'],['T','Сменить фазу'],['P','Пауза орбиты'],['O','Небесная механика'],['K','Полёт со скатом'],['J','Полевой журнал'],['B','Фотокамера'],['M','Карта и переходы'],['G','Настройки мира'],['H','Скрыть интерфейс'],['R','Вернуться к озеру'],['Esc','Освободить курсор']]
+const actions=[['W A S D','Идти'],['Shift','Бежать'],['Пробел','Прыгнуть'],['F','Бросить шар'],['E','Поезд, приборы'],['T','Сменить фазу'],['P','Пауза орбиты'],['O','Небесная механика'],['X','Великий прилив'],['V','Левитация воды'],['K','Полёт со скатом'],['J','Полевой журнал'],['B','Фотокамера'],['M','Карта и переходы'],['G','Настройки мира'],['H','Скрыть интерфейс'],['R','Вернуться к озеру'],['Esc','Освободить курсор']]
 const section=(title,html)=>`<section><h3>${title}</h3>${html}</section>`
 export function panelHtml(sim) {
   return `
@@ -38,6 +38,7 @@ export function panelHtml(sim) {
     <div class="tabs">${[100,125,80].map(scale=>`<button data-vr-scale="${scale}">${scale}%</button>`).join('')}</div>
     <p id="vr-size"></p>
     <button id="vr-enter" class="wide accent">Войти в VR</button>
+    <button id="vr-orbit" class="wide">${icon('orbiting',17)} Выйти на орбиту в VR</button>
     <p id="vr-status" role="status"></p>
     <div class="shortcuts">
       <div>Ходьба по направлению взгляда <kbd>Левый стик</kbd></div>
@@ -46,7 +47,8 @@ export function panelHtml(sim) {
       <div>Бросить шар · Сменить фазу <kbd>L1 · R1</kbd></div>
       <div>Прыгнуть · Вернуться к озеру <kbd>× · ○</kbd></div>
       <div>Поезд или маятники · Пауза орбиты <kbd>□ · △</kbd></div>
-      <div>Сменить разрешение <kbd>R3</kbd></div>
+      <div>Левитация воды · Разрешение <kbd>L3 · R3</kbd></div>
+      <div>На орбите · Пауза и спуск <kbd>× · ○</kbd></div>
     </div>
   </aside>
   <aside id="settings" class="panel" hidden aria-label="Настройки мира">
@@ -62,7 +64,8 @@ export function panelHtml(sim) {
         <button data-action="clock" id="clock" class="wide"></button>
       `)}
       ${section('Рельеф',`<form id="seedForm"><label for="seed">Код мира</label><input id="seed" value="${sim.params.seed}" maxlength="9" inputmode="numeric" required pattern="[0-9]{1,9}"><button class="dice" type="button" aria-label="Случайный код" data-action="dice">${icon('dice',18)}</button><button class="accent">Создать</button></form>`)}
-      ${section('Графика',selector('quality',[['low','Экономная'],['high','Детальная']]))}
+      ${section('Графика',selector('quality',[['low','Экономная'],['high','Детальная'],['ultra','Ультра']])+'<p>Ультра сохраняет до 4K и повышает детализацию теней. Для слабой видеокарты выберите экономный режим.</p>')}
+      <button id="stats-toggle" class="wide">Показать статистику · F3</button>
     </div>
     <div data-tab="physics" hidden>
       <div id="liveValues"></div>
@@ -85,6 +88,10 @@ export function panelHtml(sim) {
   </aside>
   <aside id="map" class="panel" hidden aria-label="Карта долины">
     ${title('Карта долины')}
+    <div class="choices portals">
+      <button data-action="island">${icon('flight',16)} Парящие сады</button>
+      <button data-action="space">${icon('orbiting',16)} На орбиту</button>
+    </div>
     <div class="relief">
       <canvas id="relief" width="664" height="664"></canvas>
       ${sites.map(([name,x,z],i)=>`<button aria-label="${name}" title="${name}" style="left:${50+x/2.22}%;top:${50+z/2.22}%" data-site="${i}">${i+1}</button>`).join('')}
@@ -101,6 +108,8 @@ export function panelHtml(sim) {
     <p class="desktop">Зажмите мышь и ведите, чтобы осмотреться. Щелчок по пейзажу закрепит курсор. Можно поворачиваться стрелками.</p>
     <p class="touch">Левый джойстик отвечает за движение. Ведите пальцем по пейзажу, чтобы оглядеться. Справа расположены кнопки броска и прыжка.</p>
     <p>Коснитесь схемы в углу, чтобы перемотать орбиту. Наблюдайте, как меняются освещённая часть Орона и свет у поверхности. Для затмения установите склонение звезды 0° и совместите диски.</p>
+    <p><b>Великий прилив</b> — полёт от поверхности озера к орбитальной станции. Выбирайте главы на шкале или клавишами 1–5. Потяните мышью, чтобы оглядеться. Двойной щелчок возвращает ракурс. Пробел останавливает время, H убирает приборы, Esc возвращает к прогулке.</p>
+    <p>Нажмите V у озера или на левый стик в VR. Вода взлетит, а над ущельем развернётся водопад. На карте есть переход к площадке парящих садов. Подъём скал и воды — фантастические эффекты, показания гравиметра рассчитаны для обычного прилива.</p>
     <p>«Полёт со скатом» показывает один оборот Сферы за 78 секунд. Нажмите K или Esc, чтобы вернуться к прежнему месту и времени. В шлеме наблюдайте за скатом с земли.</p>
     <p>В полевом журнале собраны места обитания животных и растений. Откройте камеру, наведите её на вид и сделайте снимок. Фотографии остаются в этом браузере.</p>
     <div class="shortcuts desktop">${actions.map(([key,label])=>`<div><span>${label}</span><kbd>${key}</kbd></div>`).join('')}</div>
@@ -125,7 +134,7 @@ const $=s=>document.querySelector(s)
 const set=(s,v)=>{const el=$(s);if(el.textContent!==v)el.textContent=v}
 export function bindPanels(sim,close,notify){
   const {params:p,clock,walker}=sim
-  const values={tab:'world',quality:sim.low?'low':'high'}
+  const values={tab:'world',quality:sim.ultra?'ultra':sim.low?'low':'high'}
   function choose(key,val){
     document.querySelectorAll('[data-switch="'+key+'"] button').forEach(btn=>btn.classList.toggle('selected',btn.dataset.value===val))
     if(key==='tab'){
