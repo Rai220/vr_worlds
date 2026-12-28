@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#191f1c">
+<link rel="icon" href="data:,">
+<title>Прогулка по ссылке</title>
+<style>
+:root{background:#191f1c;color:#f9fbf7;color-scheme:dark;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;display:grid;min-height:100vh;min-height:100dvh;place-items:center;text-align:center}
+main{max-width:min(92vw,26rem);display:grid;justify-items:center}
+svg{color:#ceefa2;width:42px;height:42px;margin-bottom:16px}
+h1{font-size:28px;letter-spacing:-.6px;margin:0}
+p{margin:8px auto 16px;color:#becbc3;max-width:23rem;font-variant-numeric:tabular-nums}
+progress{accent-color:#ceefa2;width:min(250px,70vw);height:7px}
+button{font:inherit;font-weight:600;color:#233017;background:#ceefa2;border:0;border-radius:14px;padding:10px 21px;cursor:pointer}
+</style>
+</head><body>
+<main>
+<svg viewBox="0 0 28 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 22V8L14 3l11 5v14l-11 4zM14 3v23M3 8l11 5 11-5M9 11v9l5 2 5-2v-9"/></svg>
+<h1 id="heading">Прогулка по ссылке</h1>
+<p id="message" role="status">Для входа откройте полную ссылку.</p>
+<progress hidden id="meter" max="100"></progress>
+<button hidden id="again">Повторить</button>
+</main>
+<script>
+(async function enter(){
+  const heading=document.getElementById("heading"), message=document.getElementById("message");
+  const bar=document.getElementById("meter"), retry=document.getElementById("again");
+  const parts=[["p-5b8fafecc6b19f66aef7.bin",4194304],["p-df94b8efe42114e9562a.bin",4194304],["p-e1b9ee83d022a4d5d9e3.bin",4194304],["p-5da3930e0ad887bbd87d.bin",4194304],["p-b599c3c69d2327f46cae.bin",4194304],["p-7c66ba307a02aba83cbc.bin",4194304],["p-1400f19b26c3ee5ee090.bin",699528]];
+  retry.onclick=()=>location.reload();
+  addEventListener("hashchange",()=>location.reload());
+  const segment=location.hash.slice(1);
+  const locked=()=>{
+    bar.hidden=retry.hidden=true;
+    heading.textContent="Нужна полная ссылка";
+    message.textContent="Откройте ссылку целиком, включая часть после знака #.";
+  };
+  if(!/^[a-zA-Z0-9_-]{43}$/.test(segment)){locked();return}
+  if(!window.crypto?.subtle||!window.DecompressionStream){
+    heading.textContent="Обновите браузер";
+    message.textContent="Откройте HTTPS-ссылку в актуальной версии Chrome, Edge или Safari.";
+    return;
+  }
+  let phase="download";
+  try{
+    const material=Uint8Array.from(atob(segment.replaceAll("-","+").replaceAll("_","/")+"="),c=>c.charCodeAt(0));
+    const key=await crypto.subtle.importKey("raw",material,"AES-GCM",false,["decrypt"]);
+    material.fill(0);
+    const size=parts.reduce((n,[,len])=>n+len,0), pack=new Uint8Array(size);
+    let done=0,cursor=0;
+    const progress=()=>{
+      bar.value=Math.round(100*done/size);
+      message.textContent="Загрузка мира · "+bar.value+"%";
+    };
+    bar.hidden=false;progress();
+    const offsets=parts.map(([,len])=>{let off=cursor;cursor+=len;return off});
+    let next=0;
+    async function worker(){
+      while(next<parts.length){
+        const index=next++,[file,len]=parts[index];
+        for(let attempt=0;;attempt++){
+          const controller=new AbortController();
+          const timeout=setTimeout(()=>controller.abort(),60000);
+          try{
+            const r=await fetch(file,{signal:controller.signal,cache:attempt?"reload":"default",credentials:"omit",referrerPolicy:"no-referrer"});
+            if(!r.ok)throw Error("HTTP "+r.status);
+            const buf=new Uint8Array(await r.arrayBuffer());
+            if(buf.length!==len)throw Error("Incomplete");
+            pack.set(buf,offsets[index]);done+=len;progress(); break
+          }catch(e){
+            if(attempt===2)throw e;
+            await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));
+          }finally{clearTimeout(timeout)}
+        }
+      }
+    }
+    await Promise.all(Array.from({length:4},worker));
+    message.textContent="Подготовка сцены…";
+    phase="open";
+    const decoded=await crypto.subtle.decrypt({name:"AES-GCM",iv:pack.subarray(0,12)},key,pack.subarray(12));
+    phase="start";
+    const compressed=new Blob([decoded]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const source=await new Response(compressed).text();
+    const page=new DOMParser().parseFromString(source,"text/html");
+    const entry=page.querySelector("script");
+    if(!entry||page.querySelectorAll("script").length!==1)throw Error("Invalid document");
+    entry.remove();
+    document.title=page.title;
+    document.querySelector("style").textContent=page.querySelector("style").textContent;
+    document.body.replaceChildren(...page.body.childNodes);
+    const code=document.createElement("script");code.textContent=entry.textContent;
+    document.body.appendChild(code);
+  }catch(e){
+    if(phase==="open"){locked();return}
+    bar.hidden=true;retry.hidden=false;
+    heading.textContent="Не удалось открыть мир";
+    message.textContent=phase==="download"?"Проверьте соединение и повторите загрузку.":"Попробуйте перезагрузить страницу.";
+  }
+})();
+</script></body></html>
