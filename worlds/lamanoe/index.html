@@ -100,6 +100,19 @@
  #bonnet{bottom:86px;left:50%;right:auto;transform:translateX(-50%);padding:7px 10px;font-size:12px}
 }
 
+#single .refLine:not(:has(a:not([hidden]))){display:none}
+#filmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr));gap:14px;padding:18px 24px 26px}
+#filmGrid button{background:none;color:#183329;padding:0;margin:0;display:block;overflow:hidden;align-self:start;border-radius:8px;text-align:left;scroll-margin-top:94px}
+#filmGrid button:hover,#filmGrid button:focus-visible{background:#dedbc8}
+#filmGrid h3{margin:10px 0 0;font:normal 22px Georgia;grid-column:1/-1}
+#filmGrid img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#13251b;border-radius:8px}
+#filmGrid span{display:block;padding:6px 4px;font:13px system-ui;white-space:normal}
+#originalFrame{background:#12241c;margin:0;padding:12px}
+#originalFrame img{display:block;height:64dvh;width:100%;object-fit:contain}
+#originalFrame figcaption{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:#fff8e7;padding:12px 8px;font:14px system-ui}
+#originalFrame a{color:#ffe0a1}
+@media(max-width:630px){#filmGrid{padding:12px;grid-template-columns:1fr 1fr;gap:12px 8px}#filmGrid button{min-width:0}#album .bar h2{font-size:clamp(14px,4vw,17px)}}
+
 #memory{position:fixed;z-index:4;top:86px;right:3vw;background:#f9f4e8;padding:8px;border-radius:12px;box-shadow:0 6px 34px #09140b5c,0 0 0 1px #1728191a;width:clamp(226px,23vw,348px);max-width:none;color:#20362a}
 #memory button,#negative button{color:inherit}
 #openShot{padding:0;width:100%;display:block;position:relative;background:#e8e0cf;border-radius:6px;overflow:hidden;cursor:zoom-in}
@@ -110,9 +123,9 @@
 #memory #dismissShot{background:#1a301910;padding:0;min-width:28px;height:28px;font:20px Georgia;color:#274632}
 #memory #dismissShot:hover,#memoryFoot button:hover{background:#e5d4ad}
 #memoryFoot{display:flex;justify-content:space-between;align-items:center;padding:7px 1px 0 5px;gap:4px}
-#memoryFoot #stamp,#memoryFoot #pager{font:500 12px/1.15 system-ui;font-variant-numeric:tabular-nums}
+#memoryFoot #stamp{font:500 12px/1.15 system-ui;font-variant-numeric:tabular-nums}
 #memoryFoot button{padding:3px 8px;font-size:17px;line-height:21px;background:#172c1610}
-#memoryFoot #pager{color:#6e5130}#stamp{flex:1}#noDirect{padding:7px 5px}
+#stamp{flex:1}#noDirect{padding:7px 5px}
 #negative{padding:0;width:min(960px,94vw);max-height:94dvh;overflow:auto;border:0;border-radius:16px;background:#f6f2e9;color:#1e392a}
 #negative::backdrop{background:#0c130ed9}
 #negative .line{display:flex;gap:12px;align-items:center;padding:14px 20px;flex-wrap:wrap}
@@ -124,22 +137,21 @@
 #autoArchive,#enlargedAuto{accent-color:#456d45}
 @media(max-width:700px){
  #memory{top:107px;width:clamp(168px,46vw,225px);right:10px;padding:6px}
- #memoryTitle{font-size:15px}#memoryFoot #stamp,#memoryFoot #pager{font-size:11px}
+ #memoryTitle{font-size:15px}#memoryFoot #stamp{font-size:11px}
  #memoryHead{padding:0 0 4px 2px}#memoryFoot{padding:4px 0 0 2px}
- #memoryFoot button{padding:2px 7px}#memoryFoot #pager{display:none}
+ #memoryFoot button{padding:2px 7px}
  #negative .line{gap:8px;padding:11px}#negative #largeTitle{font-size:20px}#negative #largeStamp{font-size:13px;order:3;width:100%}
  #negative label{font-size:13px;margin-left:0}
 }
-@media(max-height:575px){#memory{top:57px;width:min(22vw,190px);min-width:164px;padding:5px}#memory img{max-height:34vh}#memoryTitle{font-size:14px}#memoryFoot #pager{display:none}#memoryFoot #stamp{font-size:10px}#memoryFoot button{padding:1px 7px}#memoryHead,#memoryFoot{padding:2px}#negative .line{padding:6px 12px}#negative #largePhoto{height:53dvh}#negative #largeTitle{font-size:17px}}
+@media(max-height:575px){#memory{top:57px;width:min(22vw,190px);min-width:164px;padding:5px}#memory img{max-height:34vh}#memoryTitle{font-size:14px}#memoryFoot #stamp{font-size:10px}#memoryFoot button{padding:1px 7px}#memoryHead,#memoryFoot{padding:2px}#negative .line{padding:6px 12px}#negative #largePhoto{height:53dvh}#negative #largeTitle{font-size:17px}}
 
 #ref.autoOn:before{content:'';display:inline-block;width:6px;height:6px;vertical-align:.15em;border-radius:50%;margin-right:6px;background:#9ad7a7}
 #ref.autoOn:is(.on,:hover):before{background:#245440}
 #negative #largePhoto{max-height:63dvh;user-select:none}
 /* Show the drawing itself instead of the desk and binding. One tap restores the full page. */
-#memory[data-source="planW"] #photo{object-fit:cover;object-position:50% 30%}
-#negative[data-source="planW"]:not(.wholePage) #largePhoto{display:block;object-fit:cover;object-position:50% 39.2%;width:min(100%,60dvh);height:auto;aspect-ratio:1;margin:auto}
-#negative[data-source="planW"]{width:min(96vw,740px)}
-#showPage[hidden]{display:none}
+#memoryFoot{padding:6px 4px 1px;text-align:left}
+#memoryFoot #stamp{line-height:1.32}
+#noDirect{position:fixed;z-index:5;left:50%;bottom:clamp(112px,18vh,185px);transform:translateX(-50%);width:max-content;max-width:85vw;border-radius:9px;background:#142a20ed;color:#fff8e7;padding:10px 15px;font:14px/1.4 system-ui;pointer-events:none;text-align:center}
 
 body{margin:0}
 .home-link{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;margin:0 0 14px;background:#172c22e6;color:#fff9e7;border:1px solid #ffffff50;border-radius:30px;text-decoration:none;font:500 14px system-ui;pointer-events:auto;box-shadow:0 1px 10px #14201422}
@@ -254,9 +266,10 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <header><a class="home-link" href="../../" title="Вернуться к выбору миров"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Миры</a><small>Полтавская область · 1990-е</small><h1>Ламаное</h1><span id="status">Подготовка прогулки…</span><button type="button" id="mapFromPlan" hidden>Схема участка</button></header>
 <footer><nav><button id="prev" aria-label="Предыдущий вид">←</button><select id="places" aria-label="Точка обзора"></select><button id="next" aria-label="Следующий вид">→</button><button id="sphere" title="Панорама из Blender">360°</button><button id="ref" aria-controls="memory">Архив</button><button id="plan">План</button><button id="tour">К дороге</button><button id="pause" title="Пауза для животных и звуков · P">Пауза</button><button id="vr" hidden>VR</button><button id="info" aria-label="Справка">?</button></nav><div id="hint">WASD — идти　·　Клик — обзор　·　Esc — курсор　·　K — к столу　·　F — увеличить фото　·　H — скрыть меню</div></footer>
 <div id="joy"><i></i></div><aside id="memory" hidden aria-label="Архивные снимки">
-<div id="memoryHead"><span id="memoryTitle"></span><button id="dismissShot" title="Скрыть до следующего места" aria-label="Скрыть этот кадр">×</button></div>
-<button id="openShot" title="Увеличить · F"><img id="photo"></button><div id="noDirect" hidden></div>
-<div id="memoryFoot"><span id="stamp"></span><button data-shift="-1" aria-label="Предыдущий снимок">‹</button><span id="pager"></span><button data-shift="1" aria-label="Следующий снимок">›</button></div></aside>
+<div id="memoryHead"><span id="memoryTitle"></span><button id="dismissShot" title="Скрыть этот ракурс" aria-label="Скрыть этот кадр">×</button></div>
+<button id="openShot" title="Увеличить · F"><img id="photo"></button>
+<div id="memoryFoot"><span id="stamp"></span></div></aside>
+<div id="noDirect" hidden role="status">Для этого ракурса нет снимка</div>
 <dialog id="negative" aria-labelledby="largeTitle">
 <div class="line"><span id="largeTitle"></span><span id="largeStamp"></span><button id="shut">Закрыть</button></div>
 <div class="viewModes" role="group" aria-label="Что показывать">
@@ -265,12 +278,12 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <div class="duo"><figure class="record"><figcaption id="sourceBadge"></figcaption><img id="largePhoto" alt="" draggable="false"></figure>
 <figure class="copy"><figcaption>Ваш ракурс в 3D</figcaption><img id="comparison" alt="Вид с места остановки"></figure></div>
 <div class="filmLinks"><button type="button" hidden id="listenAt" aria-pressed="false">Слушать · 9 с</button><a hidden target="_blank" rel="noopener" id="watchAt">К этому месту в фильме ↗</a></div>
-<div class="line"><button type="button" id="showPage" hidden>Лист целиком</button><button data-shift="-1" aria-label="Предыдущий снимок">←</button><span id="counter"></span><button data-shift="1" aria-label="Следующий снимок">→</button><label><input type="checkbox" id="enlargedAuto" data-auto> При подходе</label></div><p id="remark"></p>
+<div class="line"><label><input type="checkbox" id="enlargedAuto" data-auto> Менять кадр при повороте</label></div><p id="remark"></p>
 </dialog>
 <button id="bonnet" type="button" aria-pressed="false" hidden>Открыть Таврию · E</button>
-<section id="help" hidden><h2>Ламаное · лето в селе</h2><p><a id="filmIndex" target="_blank" rel="noopener" hidden>По следам съёмки ↗</a></p><p>Откройте снимок или нажмите <b>F</b>, чтобы сравнить запись с тем, что видите сейчас. В альбоме кнопка «Снимки» меняет все обложки на кадры из архива. У Таврии нажмите <b>E</b>, чтобы поднять капот и заднюю дверь.</p><p id="lightRow" hidden><label><input type="checkbox" id="trace" checked> Объёмный свет и отражения · G</label></p><p class="yardActions"><button type="button" id="openYard">Схема участка</button><button type="button" id="yardTour" title="Прогулка на 43 секунды">От колодца к хлеву · J</button><button type="button" id="uphill" title="Прогулка на 1 минуту 24 секунды">По узвозу · U</button></p><p>Красный мотоцикл стоит у белых кирпичей под деревом (вид 61). В проходе у кухни лежит урожай (вид 62). От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. За двором росла высокая кукуруза. Поворот на узвоз находится в стороне, за полем. Выберите вид 48, чтобы подойти к стеблям, или 49, чтобы выйти на подъём. На виде 12 можно проследить стежку от двора до улицы вдоль Псла. У кухни растёт «Белый налив». Слева за сараем есть проход к туалету. Между проходом и клубникой натянута рабица в человеческий рост. На виде 55 видны белый погреб и цыплята за сеткой, на виде 56 — хлев и погреб со стороны дороги. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>Звук включается после первого нажатия. Кнопка с динамиком и клавиша <b>V</b> включают и выключают звук. В шлеме нажмите основную кнопку правого контроллера. Клавиша <b>P</b> ставит животных и звуки на паузу.</p><p>Кудахтанье, мяуканье, часы и возня под Таврией воссозданы для прогулки. Реплики механика озвучены синтетическим голосом.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
-<p>Когда вы подходите к дому, саду и другим местам, появляются архивные фотографии и кадры из видео. У погреба после снимков двери есть схема двора. Нажмите на снимок или <b>F</b> для увеличения. Стрелки под фото листают кадры. Крестик прячет текущий снимок, кнопка «Архив» открывает его снова.</p>
-<p><label><input id="autoArchive" type="checkbox" data-auto> Показывать снимки при движении · B</label></p>
+<section id="help" hidden><h2>Ламаное · лето в селе</h2><p><a id="filmIndex" target="_blank" rel="noopener" hidden>По следам съёмки ↗</a></p><p>Откройте снимок или нажмите <b>F</b>, чтобы сравнить запись с тем, что видите сейчас. В альбоме кнопка «Снимки» меняет режим просмотра и открывает весь архив. У Таврии нажмите <b>E</b>, чтобы поднять капот и заднюю дверь.</p><p id="lightRow" hidden><label><input type="checkbox" id="trace" checked> Объёмный свет и отражения · G</label></p><p class="yardActions"><button type="button" id="openYard">Схема участка</button><button type="button" id="yardTour" title="Прогулка на 43 секунды">От колодца к хлеву · J</button><button type="button" id="uphill" title="Прогулка на 1 минуту 24 секунды">По узвозу · U</button></p><p>Красный мотоцикл стоит у белых кирпичей под деревом (вид 61). В проходе у кухни лежит урожай (вид 62). От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. За двором росла высокая кукуруза. Поворот на узвоз находится в стороне, за полем. Выберите вид 48, чтобы подойти к стеблям, или 49, чтобы выйти на подъём. На виде 12 можно проследить стежку от двора до улицы вдоль Псла. У кухни растёт «Белый налив». Слева за сараем есть проход к туалету. Между проходом и клубникой натянута рабица в человеческий рост. На виде 55 видны белый погреб и цыплята за сеткой, на виде 56 — хлев и погреб со стороны дороги. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>Звук включается после первого нажатия. Кнопка с динамиком и клавиша <b>V</b> включают и выключают звук. В шлеме нажмите основную кнопку правого контроллера. Клавиша <b>P</b> ставит животных и звуки на паузу.</p><p>Кудахтанье, мяуканье, часы и возня под Таврией воссозданы для прогулки. Реплики механика озвучены синтетическим голосом.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
+<p>При повороте и наклоне камеры появляется один снимок с близкого ракурса. Когда подтверждённого кадра нет, карточка скрывается. Кнопка «Архив» возвращает или скрывает кадр, <b>F</b> открывает сравнение с вашим видом.</p>
+<p><label><input id="autoArchive" type="checkbox" data-auto> Показывать кадры по направлению взгляда · B</label></p>
 <p>В шлеме показ снимков переключает боковая кнопка захвата.</p>
 <details id="localDetails"><summary>Личные снимки</summary>
 <p id="localPicker">На сайте уже есть фотографии мест. Если у вас есть автономная версия с семейными снимками, её можно открыть здесь. Файл читается только в этой вкладке и остаётся на устройстве.<br><input type="file" accept=".html,text/html" id="localFile" aria-label="Автономная прогулка"></p>
@@ -282,10 +295,12 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <dialog id="album" aria-labelledby="albumTitle">
 <div class="bar"><h2 id="albumTitle">Ламаное · 74 вида</h2><button type="button" aria-pressed="false" id="archSwitch">Снимки</button><button id="back" hidden>← Все виды</button><button id="dismiss">Закрыть</button></div>
 <div id="grid"></div>
+<div id="filmGrid" hidden></div>
+<figure id="originalFrame" hidden><img id="originalImage" alt=""><figcaption><span id="originalStamp"></span><a hidden id="originalFilm" target="_blank" rel="noopener">К этому месту в фильме ↗</a></figcaption></figure>
 <div id="single" hidden><div class="duo">
 <figure class="record"><figcaption id="stillSource">Семейный архив</figcaption><img id="stillOriginal" alt=""></figure>
 <figure class="copy"><figcaption>Реконструкция</figcaption><img alt="Реконструкция" id="still" draggable="false"></figure></div>
-<div class="refLine"><button id="stillPrev" aria-label="Назад по архиву">‹</button><b id="stillNumber"></b><button id="stillNext" aria-label="Вперёд по архиву">›</button><a id="stillFilm" hidden rel="noopener" target="_blank">Смотреть в фильме ↗</a></div>
+<div class="refLine"><a id="stillFilm" hidden rel="noopener" target="_blank">Смотреть в фильме ↗</a></div>
 <div id="stillNote"></div><div class="controls"><span id="caption"></span><button id="earlier" aria-label="Предыдущий кадр">←</button><button id="later" aria-label="Следующий кадр">→</button><button id="see">Встать здесь</button><button id="see360">360°</button></div></div></dialog>
 <dialog id="yardMap" aria-labelledby="yardHeading" aria-describedby="yardCaption">
  <div class="yardHeading">
@@ -308,5 +323,5 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
  </div>
 </dialog>
 
-<script src="app.js?v=498bd602e5fd"></script>
+<script src="app.js?v=5f9d8bd86e7b"></script>
 </body></html>
