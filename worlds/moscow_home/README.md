@@ -1,6 +1,6 @@
 # Варшавская · Зимний бульвар
 
-[Все миры](../../) · [Открыть бульвар на GitHub Pages](https://krestnikov.org/vr_worlds/worlds/moscow_home/) · [Запустить без WebGL](https://krestnikov.org/vr_worlds/worlds/moscow_home/?mode=cpu)
+[Все миры](../../) · [Открыть бульвар на GitHub Pages](https://krestnikov.org/vr_worlds/worlds/moscow_home/) · [Запустить без WebGL](https://krestnikov.org/vr_worlds/worlds/moscow_home/?mode=cpu) · [Исходники и инструкция, как сделать свой мир по видео](https://github.com/Rai220/varshavskaya)
 
 ![Новогодняя ёлка на Варшавской](assets/avenue.jpg)
 
