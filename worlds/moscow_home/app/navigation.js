@@ -158,9 +158,12 @@ class Boulevard {
     this.normalY = ny;
     return distance;
   }
+  // Returns the new point, whether something was touched and the last contact normal.
   slide(x, y, dx, dy) {
     const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 0.076));
-    let blocked = false;
+    let blocked = false,
+      wx = 0,
+      wy = 0;
     for (let j = 1; j <= n; j++) {
       let xx = x + dx / n,
         yy = y + dy / n;
@@ -168,15 +171,25 @@ class Boulevard {
         const gap = this.signed(xx, yy);
         if (gap >= PERSON - 0.0001) break;
         blocked = true;
-        xx += this.normalX * (PERSON + 0.0007 - gap);
-        yy += this.normalY * (PERSON + 0.0007 - gap);
+        wx = this.normalX;
+        wy = this.normalY;
+        xx += wx * (PERSON + 0.0007 - gap);
+        yy += wy * (PERSON + 0.0007 - gap);
       }
-      if (this.signed(xx, yy) > PERSON - 0.002) {
-        x = xx;
-        y = yy;
+      if (this.signed(xx, yy) <= PERSON - 0.002) {
+        // Two surfaces pushed the step back and forth. Keep the part along the nearest one.
+        this.signed(x, y);
+        const tx = -this.normalY,
+          ty = this.normalX,
+          along = (dx * tx + dy * ty) / n;
+        xx = x + tx * along;
+        yy = y + ty * along;
+        if (this.signed(xx, yy) <= PERSON - 0.002) continue;
       }
+      x = xx;
+      y = yy;
     }
-    return [x, y, blocked];
+    return [x, y, blocked, wx, wy];
   }
   visible(x, y, xx, yy, margin = 0.34, avoidDrifts = false) {
     const dx = xx - x,
@@ -346,10 +359,17 @@ class Walker {
     this.distance = 0;
     this.sway = 0.76;
     this.aim = 0;
-    this.zoom = 1;
+    this.zoom = this.zoomGoal = 1;
     this.running = false;
     this.auto = false;
     this.jump(1);
+  }
+  // The wheel sets a goal, the lens follows it. Pinching and jumps are immediate.
+  magnify(value, now = false) {
+    this.zoomGoal = clamp(value, 0.53, 1.27);
+    if (!now) return;
+    this.zoom = this.zoomGoal;
+    this.newFov();
   }
   newFov() {
     const d = this.viewAngle || 60,
@@ -371,9 +391,8 @@ class Walker {
     this.y = p.y;
     this.yaw = p.yaw * DEG;
     this.pitch = p.pitch * DEG;
-    this.zoom = 1;
     this.viewAngle = p.fov;
-    this.newFov();
+    this.magnify(1, true);
     this.ground = this.world.smooth(this.x, this.y);
     this.z = this.ground + 1.595;
     this.foot = 0;
@@ -453,10 +472,15 @@ class Walker {
       held = (k) => (keys.has(k) ? 1 : 0);
     let front = held("KeyW") + held("ArrowUp") - held("KeyS") - held("ArrowDown") - this.stick[1];
     let right = held("KeyD") - held("KeyA") + this.stick[0];
-    const turn = held("ArrowRight") + held("KeyE") - held("ArrowLeft") - held("KeyQ");
+    const turn = held("ArrowRight") - held("ArrowLeft");
     const tilt = held("PageUp") - held("PageDown");
     if (turn || tilt) this.turn(turn * 1.64 * dt, tilt * 1.14 * dt);
     this.aim = Math.max(0, this.aim - dt);
+    if (this.zoom !== this.zoomGoal) {
+      const rest = (this.zoomGoal - this.zoom) * Math.exp(-dt * 15);
+      this.zoom = Math.abs(rest) < 0.0008 ? this.zoomGoal : this.zoomGoal - rest;
+      this.newFov();
+    }
     const len = Math.hypot(front, right);
     if (len > 0.02 && this.path.length) this.stop();
     const scale = 1 / Math.max(1, len),
@@ -497,12 +521,22 @@ class Walker {
     }
     const p = this.world;
     const slow = 1 - clamp((p.height(this.x, this.y) - 0.098) * 0.83, 0, 0.43);
-    const response = 1 - Math.exp(-dt * (tx || ty ? 12.6 : 18));
-    this.vx += (tx * speed * slow - this.vx) * response;
-    this.vy += (ty * speed * slow - this.vy) * response;
-    let x = this.x,
+    // The exact integral of an exponential approach. The path does not depend on the frame rate.
+    const rate = this.path.length ? 12.6 : tx || ty ? 10.4 : 13.6,
+      left = Math.exp(-dt * rate),
+      gx = tx * speed * slow,
+      gy = ty * speed * slow;
+    const dx = gx * dt + ((this.vx - gx) * (1 - left)) / rate,
+      dy = gy * dt + ((this.vy - gy) * (1 - left)) / rate;
+    this.vx = gx + (this.vx - gx) * left;
+    this.vy = gy + (this.vy - gy) * left;
+    const x = this.x,
       y = this.y;
-    const [nx, ny, blocked] = p.slide(x, y, this.vx * dt, this.vy * dt);
+    const [nx, ny, blocked, wx, wy] = p.slide(x, y, dx, dy);
+    // Drop the speed aimed into the wall. Stepping away from it or along it then starts at once.
+    const press = blocked ? Math.min(0, this.vx * wx + this.vy * wy) : 0;
+    this.vx -= press * wx;
+    this.vy -= press * wy;
     const travelled = Math.hypot(nx - x, ny - y);
     if (this.path.length && blocked && travelled < 0.26 * dt) {
       this.stuck += dt;

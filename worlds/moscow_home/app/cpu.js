@@ -14,6 +14,9 @@ class StreetCPU {
     this.ms = null;
     this.cache = null;
     this.frames = 0;
+    this.cat = this.fx = null;
+    this.spots = Array.from({ length: 8 }, () => [0, 0, 0]);
+    this.spot = 0;
   }
   reserve(len) {
     const adr = this.end;
@@ -139,10 +142,15 @@ class StreetCPU {
     width = Math.floor(width * k);
     height = Math.floor(height * k);
     if (this.w === width && this.h === height && this.canvas.width === width * views) return;
-    this.cache = null;
     this.w = width;
     this.canvas.width = views * width;
     this.h = this.canvas.height = height;
+    this.layout();
+  }
+  // Frame buffers live after the scene data, so they move when the cat arrives.
+  layout() {
+    const { w: width, h: height } = this;
+    this.cache = null;
     const len = width * height * 4;
     this.end = this.canvasStart;
     const p = this.reserve(len),
@@ -153,10 +161,89 @@ class StreetCPU {
     this.rgb = new ImageData(new Uint8ClampedArray(this.c.memory.buffer, p, len), width, height);
     this.vars = new Float32Array(this.c.memory.buffer, this.pos, 20);
     this.motion = new Float32Array(this.c.memory.buffer, this.motionCar, 13);
+    if (this.adopted) {
+      this.rig = new Float32Array(this.c.memory.buffer, this.rigAt, this.adopted.pivots.length * 12);
+      this.pose = new Float32Array(this.c.memory.buffer, this.poseAt, 61);
+      this.bulk = this.pose.subarray(33);
+    }
   }
-  leavePrint(x, y, yaw, left, t) {
-    this.prints.push([x, y, yaw + left * 0.1, t]);
-    if (this.prints.length > 58) this.prints.shift();
+  // The far level of the mesh is enough here. It keeps its own vertices, the rest is not copied.
+  adopt(source) {
+    const { first, count } = source.lods[2],
+      index = source.indices.slice(first, first + count);
+    let a = Infinity,
+      b = 0;
+    for (const i of index) {
+      if (i < a) a = i;
+      if (i > b) b = i;
+    }
+    for (let i = 0; i < count; i++) index[i] -= a;
+    const n = b - a + 1,
+      mesh = source.vertices.slice(a * 16, (b + 1) * 16),
+      place = new Int16Array(mesh.buffer);
+    // Here this level is seen from close by. The upper edge of the hem goes under the hoodie.
+    for (let i = 0; i < n; i++) {
+      const z = place[i * 8 + 2] / 16384;
+      if (mesh[i * 16 + 6] !== 5 || mesh[i * 16 + 11] || mesh[i * 16 + 15] || z < 0.405 || z > 0.421) continue;
+      place[i * 8] *= 0.955;
+      place[i * 8 + 1] *= 0.955;
+    }
+    this.end = this.canvasStart;
+    const points = this.push(mesh),
+      links = this.push(index);
+    this.c.catMesh(points, links, this.reserve(n * 32), n, count);
+    this.rigAt = this.reserve(source.pivots.length * 48);
+    this.poseAt = this.reserve(256);
+    const m = source.mouth || { z: 0.9165, curve: 3.3777, slope: 0.38, inset: 0.02, ramp: 0.12 };
+    this.lips = [m.z, m.curve, m.slope, m.inset, m.ramp];
+    this.canvasStart = this.end;
+    this.adopted = source;
+    if (this.w) this.layout();
+  }
+  drawCat(cat) {
+    const p = this.pose,
+      f = this.fx?.flash || this.flash;
+    this.rig.set(cat.rig);
+    p.set(cat.shadow);
+    p.set(cat.key, 12);
+    p.set(cat.light, 15);
+    p[18] = cat.blink;
+    p[19] = cat.talk;
+    p[20] = cat.z;
+    p[21] = 1 / 1400;
+    p[22] = f ? f.x : 0;
+    p[23] = f ? f.y : 0;
+    p[24] = f ? f.z : 0;
+    p[25] = f ? f.r : 0;
+    p[26] = f ? f.g : 0;
+    p[27] = f ? f.b : 0;
+    p.set(this.lips, 28);
+    StreetCatGL.shade(cat.rig, this.bulk);
+    this.c.sberkot(this.rigAt, this.poseAt);
+  }
+  // Pixel coordinates and the distance along the view, or null behind the eye.
+  project(x, y, z) {
+    const b = this.basis,
+      e = this.eye,
+      f = this.ly * this.h * 0.5;
+    x -= e[0];
+    y -= e[1];
+    z -= e[2];
+    const d = x * b[6] + y * b[7] + z * b[8];
+    if (d < 0.07) return null;
+    const p = this.spots[(this.spot = (this.spot + 1) & 7)];
+    p[0] = this.w * 0.5 + ((x * b[0] + y * b[1] + z * b[2]) * f) / d;
+    p[1] = this.h * 0.5 - ((x * b[3] + y * b[4] + z * b[5]) * f) / d;
+    p[2] = d;
+    return p;
+  }
+  // A soft round spot of linear light, hidden by everything closer than "depth" metres.
+  disc(px, py, depth, r, color, alpha = 1) {
+    this.c.disc(px, py, depth, r, color[0], color[1], color[2], alpha);
+  }
+  leavePrint(x, y, yaw, left, t, paw = false) {
+    this.prints.push([x, y, yaw + left * 0.1, paw ? 1 : 0, t]);
+    if (this.prints.length > 110) this.prints.shift();
   }
   redrawPrints() {}
   onScreen(...a) {
@@ -216,6 +303,8 @@ class StreetCPU {
     }
   }
   render(p, w, target) {
+    const cat = this.cat?.enabled ? this.cat : null;
+    if (cat && this.adopted !== cat.source) this.adopt(cat.source);
     const ca = Math.cos(p.yaw),
       sa = Math.sin(p.yaw),
       ce = Math.cos(p.pitch),
@@ -241,6 +330,9 @@ class StreetCPU {
       c.background(1);
       this.cache = cam;
     } else c.background(0);
+    // Prints lie on the ground, the cat stands on them, twigs and snow may cover him.
+    for (const a of this.prints) if (w.t - a[4] < 116) c.tracks(a[0], a[1], a[2], a[3]);
+    if (cat && this.onScreen(cat.x, cat.y, cat.z + 0.65, 1.6)) this.drawCat(cat);
     c.skyFill();
     c.reset();
     for (const seg of this.info.segments) {
@@ -277,7 +369,7 @@ class StreetCPU {
     }
     c.decorations(this.nBalls, this.nLed, this.nGlints);
     if (w.snow > 0.004) c.snowfall();
-    for (const a of this.prints) if (w.t - a[3] < 116) c.tracks(...a);
+    this.fx?.drawCPU?.(this);
     c.glow();
     this.ctx.putImageData(this.rgb, target?.viewport.x || 0, 0);
     this.frames++;

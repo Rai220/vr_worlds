@@ -30,17 +30,220 @@ void main(){
       `
 uniform vec3 tint;
 in float endCap; out vec4 frag;
-void main(){frag=vec4(tint*(1.+endCap),1.);}`,
+void main(){frag=emit(tint*(1.+endCap));}`,
     );
   const u = gpu.use("pointer");
   gl.bindVertexArray(gpu.empty);
   gl.disable(gl.CULL_FACE);
   for (const r of rays) {
+    if (r.ball) continue;
     gl.uniform3fv(u.origin, r.origin);
     gl.uniform3fv(u.hit, r.hit);
-    gl.uniform3fv(u.tint, r.valid ? [0.12, 2.7, 2.3] : [1.8, 0.18, 0.08]);
+    gl.uniform3fv(u.tint, r.pick ? [2.2, 1.5, 0.28] : r.valid ? [0.12, 2.7, 2.3] : [1.8, 0.18, 0.08]);
     gl.drawArrays(gl.TRIANGLES, 0, r.valid ? 294 : 6);
   }
+  if (rays.some((r) => r.ball)) drawHeldBalls(gpu, rays);
+}
+// A snowball in the hand. A quad towards the eye with the relief of a packed sphere.
+function drawHeldBalls(gpu, rays) {
+  const gl = gpu.gl;
+  if (!gpu.prog.heldBall)
+    gpu.program(
+      "heldBall",
+      `
+uniform vec4 ball;
+out vec2 at;
+void main(){
+ at=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
+ vec3 f=normalize(ball.xyz-eye),r=normalize(vec3(f.y,-f.x,0.)+vec3(.0001,0.,0.));
+ gl_Position=projectP(ball.xyz+(r*at.x+cross(r,f)*at.y)*ball.w);
+}`,
+      `
+uniform vec4 ball;
+in vec2 at; out vec4 frag;
+void main(){
+ float d=dot(at,at)+.09*(noise(at*7.+ball.xy)-.5);
+ if(d>1.)discard;
+ float lump=noise(at*9.+3.)*.6+noise(at*23.)*.4;
+ float up=.5+.5*at.y*.8+.3*(lump-.5);
+ vec3 light=spill(ball.xy)*mix(.55,1.35,up)*(1.-.35*smoothstep(.55,1.,d));
+ frag=emit(vec3(.86,.9,.95)*light);
+}`,
+    );
+  const u = gpu.use("heldBall");
+  gl.uniform1i(u.lightfield, gpu.slots.indexOf("lightfield"));
+  for (const { ball } of rays) {
+    if (!ball) continue;
+    gl.uniform4fv(u.ball, ball);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+}
+
+/* A flat card in the world, turned to the viewer around the vertical. Both eyes see the same
+ * plane. The picture is a canvas and is uploaded again only when its content changes. */
+class WorldCard {
+  constructor(name, width, height) {
+    this.name = name;
+    this.canvas = document.createElement("canvas");
+    this.canvas.width = width;
+    this.canvas.height = height;
+    this.key = null;
+    this.visible = false;
+  }
+  // paint(ctx) draws from the top and returns the used height in pixels.
+  update(key, paint) {
+    if (key === this.key) return;
+    this.key = key;
+    const c = this.canvas,
+      ctx = c.getContext("2d"),
+      gpu = renderer,
+      g = gpu.gl;
+    ctx.clearRect(0, 0, c.width, c.height);
+    this.used = Math.min(c.height, paint(ctx));
+    if (!gpu.prog.worldCard)
+      gpu.program(
+        "worldCard",
+        `
+uniform vec3 centre,side;
+uniform vec3 span; // width, height, used part of the canvas
+out vec2 uv;
+void main(){
+ vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);
+ uv=vec2(q.x,(1.-q.y)*span.z);
+ gl_Position=projectP(centre+side*(q.x-.5)*span.x+vec3(0.,0.,(q.y-.5)*span.y));
+}`,
+        `
+uniform sampler2D card;
+in vec2 uv; out vec4 frag;
+void main(){frag=texture(card,uv);}`,
+      );
+    g.activeTexture(g.TEXTURE11);
+    if (!gpu.textures[this.name])
+      gpu.tex(this.name, c.width, c.height, g.RGBA8, g.UNSIGNED_BYTE, c, { mips: true });
+    else {
+      gpu.bind(11, this.name);
+      g.texSubImage2D(g.TEXTURE_2D, 0, 0, 0, g.RGBA, g.UNSIGNED_BYTE, c);
+      g.generateMipmap(g.TEXTURE_2D);
+    }
+  }
+  height(width) {
+    return (width * this.used) / this.canvas.width;
+  }
+  place(centre, side, width) {
+    this.centre = centre;
+    this.side = side;
+    this.span = [width, this.height(width), this.used / this.canvas.height];
+    this.visible = true;
+  }
+  // Where a ray meets the card, x and y from 0 to 1 starting at the upper left corner.
+  hit(origin, dir) {
+    if (!this.visible) return null;
+    const [sx, sy] = this.side,
+      down = dir[1] * sx - dir[0] * sy;
+    if (Math.abs(down) < 0.02) return null;
+    const t = ((this.centre[1] - origin[1]) * sx - (this.centre[0] - origin[0]) * sy) / down;
+    if (t < 0.1) return null;
+    const p = origin.map((v, i) => v + dir[i] * t),
+      x = 0.5 + ((p[0] - this.centre[0]) * sx + (p[1] - this.centre[1]) * sy) / this.span[0],
+      y = 0.5 - (p[2] - this.centre[2]) / this.span[1];
+    return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { t, x, y, point: p } : null;
+  }
+  // Called after the finished eye image, over the scene.
+  draw() {
+    const gpu = renderer,
+      g = gpu.gl,
+      u = gpu.use("worldCard");
+    g.uniform3fv(u.centre, this.centre);
+    g.uniform3fv(u.side, this.side);
+    g.uniform3fv(u.span, this.span);
+    gpu.bind(11, this.name);
+    g.uniform1i(u.card, 11);
+    g.bindVertexArray(gpu.empty);
+    g.disable(g.DEPTH_TEST);
+    g.disable(g.CULL_FACE);
+    g.enable(g.BLEND);
+    g.blendFuncSeparate(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA, g.ONE, g.ONE_MINUS_SRC_ALPHA);
+    g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+    g.disable(g.BLEND);
+    g.bindVertexArray(null);
+  }
+}
+function wrapText(ctx, text, width) {
+  const lines = [""];
+  for (const word of text.split(/\s+/)) {
+    const next = lines.at(-1) ? lines.at(-1) + " " + word : word;
+    if (ctx.measureText(next).width > width && lines.at(-1)) lines.push(word);
+    else lines[lines.length - 1] = next;
+  }
+  return lines;
+}
+
+const VR_ROW = 100; // height of one reply on the card, in canvas pixels
+function paintSpeech(c, text) {
+  c.font = "500 54px system-ui";
+  const lines = wrapText(c, text, 900).slice(0, 6),
+    width = Math.max(...lines.map((l) => c.measureText(l).width)) + 96,
+    height = lines.length * 68 + 58,
+    x = (1024 - width) / 2;
+  c.fillStyle = "#fffdf6";
+  c.beginPath();
+  c.roundRect(x, 2, width, height, 44);
+  c.moveTo(486, height);
+  c.quadraticCurveTo(502, height + 14, 512, height + 38);
+  c.quadraticCurveTo(522, height + 14, 540, height);
+  c.fill();
+  c.fillStyle = "#1c2a25";
+  c.textAlign = "center";
+  c.textBaseline = "alphabetic";
+  lines.forEach((l, i) => c.fillText(l, 512, 81 + i * 68));
+  return height + 42;
+}
+function paintReplies(c, items, chosen) {
+  const height = items.length * VR_ROW + 28;
+  c.fillStyle = "rgba(19,27,27,.95)";
+  c.beginPath();
+  c.roundRect(2, 2, 764, height - 4, 40);
+  c.fill();
+  c.textAlign = "left";
+  c.textBaseline = "middle";
+  items.forEach((o, i) => {
+    const y = 14 + i * VR_ROW;
+    if (i === chosen) {
+      c.fillStyle = "#e1eabc";
+      c.beginPath();
+      c.roundRect(16, y + 5, 736, VR_ROW - 10, 28);
+      c.fill();
+    }
+    c.fillStyle = i === chosen ? "#20332c" : "#fffdf7";
+    c.font = "560 44px system-ui";
+    c.fillText(o.label, 46, y + VR_ROW / 2 + 2, 680);
+  });
+  return height;
+}
+function paintScore(c, { title, text, score }) {
+  c.fillStyle = "rgba(19,27,27,.95)";
+  c.beginPath();
+  c.roundRect(2, 2, 764, 252, 40);
+  c.fill();
+  c.textBaseline = "alphabetic";
+  c.textAlign = "left";
+  c.fillStyle = "#e1eabc";
+  c.font = "600 50px system-ui";
+  const value = scoreText(score),
+    room = value ? 540 : 690;
+  c.fillText(title || "", 38, 74, room);
+  if (value) {
+    c.textAlign = "right";
+    c.font = "650 74px system-ui";
+    c.fillText(value, 730, 88, 200);
+    c.textAlign = "left";
+  }
+  c.fillStyle = "#fffdf7";
+  c.font = "40px system-ui";
+  wrapText(c, text || "", 690)
+    .slice(0, 3)
+    .forEach((l, i) => c.fillText(l, 38, 134 + i * 48, 690));
+  return 256;
 }
 
 const VR_SCALES = [100, 125, 80];
@@ -80,6 +283,10 @@ class WinterVR {
     this.activeRays = new Set();
     this.frames = 0;
     this.eyeViews = [];
+    this.hands = new Map();
+    this.speech = new WorldCard("catSpeech", 1024, 512);
+    this.replies = new WorldCard("catReplies", 768, 768);
+    this.scoreboard = new WorldCard("catGame", 768, 256);
     this.imu = (e) => this.orient(e);
     this.compat = () => this.check();
     this.onFrame = (t, frame) => {
@@ -177,7 +384,8 @@ class WinterVR {
       panel("");
       hero.stop();
       releaseAll();
-      if (document.pointerLockElement) document.exitPointerLock();
+      catUI.close();
+      looking.release();
       this.savedSway = hero.sway;
       hero.sway = 0;
       const gl = renderer.gl;
@@ -201,10 +409,21 @@ class WinterVR {
       session.addEventListener("select", (e) => {
         if (!this.previous) return;
         const aim = this.aim(e.frame, e.inputSource);
-        if (aim?.valid) this.land(aim.hit);
+        if (aim?.pick) this.answer(aim.pick, e.inputSource);
+        else if (aim?.valid) this.land(aim.hit);
       });
+      // L1 calls the cat or lets him go, R1 packs a snowball and throws it on release.
+      session.addEventListener("squeezestart", (e) => {
+        if (!catUI.present) return;
+        if (e.inputSource.handedness === "left") this.beckon(e.inputSource);
+        else this.hand(e.inputSource).ball = true;
+      });
+      session.addEventListener("squeezeend", (e) => this.toss(e.inputSource));
       session.addEventListener("inputsourceschange", (e) => {
-        for (const s of e.removed) this.activeRays.delete(s);
+        for (const s of e.removed) {
+          this.activeRays.delete(s);
+          this.hands.delete(s);
+        }
       });
       session.addEventListener("visibilitychange", () => {
         this.last = 0;
@@ -220,6 +439,7 @@ class WinterVR {
       this.sizingKey = "";
       this.notice = null;
       this.activeRays.clear();
+      this.hands.clear();
       this.eyeViews = [];
       renderer.antialias = false;
       renderer.xrFiltering(true);
@@ -252,6 +472,8 @@ class WinterVR {
   restore(session) {
     if (!session || session !== this.session) return;
     this.activeRays.clear();
+    this.hands.clear();
+    catUI.close();
     this.pending = false;
     this.session = this.previous = this.layer = this.space = null;
     this.noticeUntil = 0;
@@ -303,7 +525,19 @@ class WinterVR {
     const origin = this.point(m),
       dir = this.axis(-m[8], -m[9], -m[10]);
     const at = (d) => origin.map((n, i) => n + d * dir[i]);
-    const ray = { origin, hit: at(2.4), valid: false };
+    const ray = { origin, hit: at(2.4), valid: false, pick: null };
+    const reply = catUI.open ? this.replies.hit(origin, dir) : null;
+    if (reply) {
+      ray.hit = reply.point;
+      ray.pick = { reply: Math.floor((reply.y * this.replies.used - 14) / VR_ROW) };
+      return ray;
+    }
+    const near = cat?.enabled ? cat.hitTest(...origin, ...dir) : Infinity;
+    if (near < 14 && level.visible(hero.x, hero.y, cat.x, cat.y, 0.02, false)) {
+      ray.hit = at(near);
+      ray.pick = { cat: true };
+      return ray;
+    }
     if (dir[2] > -0.039) return ray;
     for (let d = 0.1; d <= 20; d += 0.065) {
       const [x, y, z] = at(d);
@@ -313,6 +547,7 @@ class WinterVR {
       ray.valid =
         level.signed(x, y) > 0.41 &&
         floor < 0.39 &&
+        !(cat?.enabled && Math.hypot(cat.x - x, cat.y - y) < 0.85) &&
         level.visible(hero.x, hero.y, x, y, 0.315, false);
       break;
     }
@@ -326,6 +561,102 @@ class WinterVR {
     hero.ground = level.smooth(x, y);
     hero.activeStop = -1;
     renderer.redrawPrints(sky.t);
+  }
+  /* The cat and the hands */
+  hand(source) {
+    if (!this.hands.has(source)) this.hands.set(source, { track: [], at: null, ball: false, touch: 0 });
+    return this.hands.get(source);
+  }
+  pulse(source, strength, ms) {
+    try {
+      source.gamepad?.hapticActuators?.[0]?.pulse?.(strength, ms);
+    } catch {}
+  }
+  beckon(source) {
+    if (catUI.open || catUI.together) catUI.letGo();
+    else catUI.call();
+    this.pulse(source, 0.25, 40);
+  }
+  answer(pick, source) {
+    this.pulse(source, 0.2, 30);
+    if (pick.reply >= 0) catUI.choose(pick.reply);
+    else if (catUI.open) catTalk.chat();
+    else catUI.talk();
+  }
+  // The direction and force come from the path of the hand over the last 80 ms.
+  toss(source) {
+    const hand = this.hands.get(source);
+    if (!hand?.ball) return;
+    hand.ball = false;
+    const track = hand.track;
+    if (!hand.at || track.length < 2) return;
+    const a = track[0],
+      b = track.at(-1),
+      dt = Math.max(0.004, (b.t - a.t) * 0.001);
+    // A tracked hand is slower than a real throw, the ball leaves a bit faster than the hand.
+    const v = this.axis((b.x - a.x) / dt, (b.y - a.y) / dt, (b.z - a.z) / dt).map((c) => c * 1.55);
+    catUI.launch(hand.at.slice(), v);
+    this.pulse(source, 0.45, 35);
+  }
+  track(frame, t, dt) {
+    for (const source of this.session.inputSources) {
+      const space = source.gripSpace || source.targetRaySpace,
+        m = space && frame.getPose(space, this.space)?.transform.matrix;
+      if (!m) continue;
+      const hand = this.hand(source);
+      hand.at = this.point(m);
+      hand.track.push({ t, x: m[12], y: m[13], z: m[14] });
+      while (hand.track.length > 2 && t - hand.track[0].t > 80) hand.track.shift();
+      if (!cat?.enabled) continue;
+      const gap = Math.hypot(...hand.at.map((v, i) => v - cat.head[i]));
+      if (gap > 0.4) hand.touch = 0;
+      else if (gap < 0.31 && !hand.ball) {
+        // Hold the hand still for a moment to stroke him. He purrs through the controller.
+        const before = hand.touch;
+        hand.touch += dt;
+        if (before < 0.4 && hand.touch >= 0.4) catGame.pet();
+        if (hand.touch >= 0.4 && Math.floor(hand.touch / 0.16) !== Math.floor(before / 0.16))
+          this.pulse(source, 0.13, 70);
+      }
+    }
+  }
+  prepareCards() {
+    this.speech.visible = this.replies.visible = this.scoreboard.visible = false;
+    if (!catUI.present) return;
+    const state = catGame.active && catGame.status?.(),
+      left = [...this.hands].find(([s, h]) => s.handedness === "left" && h.at)?.[1].at;
+    if (state && left) {
+      this.scoreboard.update(JSON.stringify(state), (c) => paintScore(c, state));
+      this.scoreboard.place([left[0], left[1], left[2] + 0.13], this.across(left[0], left[1]), 0.27);
+    }
+    if (!cat.enabled || !level.visible(hero.x, hero.y, cat.x, cat.y, 0.02, false)) return;
+    const d = Math.max(0.6, Math.hypot(cat.x - hero.x, cat.y - hero.y)),
+      side = this.across(cat.x, cat.y),
+      [x, y, z] = cat.head;
+    if (catTalk.text && d < 24) {
+      const w = clamp(d * 0.44, 0.66, 4.4);
+      this.speech.update(catTalk.text, (c) => paintSpeech(c, catTalk.text));
+      this.speech.place([x, y, z + 0.3 + this.speech.height(w) / 2], side, w);
+    }
+    if (catUI.open) {
+      const w = clamp(d * 0.38, 0.6, 1.5),
+        out = 0.42 + w / 2;
+      this.replies.update(JSON.stringify([catUI.items, catUI.chosen]), (c) =>
+        paintReplies(c, catUI.items, catUI.chosen),
+      );
+      this.replies.place(
+        [cat.x + side[0] * out, cat.y + side[1] * out, Math.max(z, cat.z + this.replies.height(w) / 2 + 0.2)],
+        side,
+        w,
+      );
+    }
+  }
+  // Horizontal direction across the line of sight, from the middle between the eyes.
+  across(x, y) {
+    const dx = x - hero.x,
+      dy = y - hero.y,
+      d = Math.hypot(dx, dy) || 1;
+    return [dy / d, -dx / d, 0];
   }
   input() {
     let move = [0, 0],
@@ -500,6 +831,7 @@ class WinterVR {
     const forward = this.axis(-head[8], -head[9], -head[10]);
     hero.yaw = Math.atan2(forward[0], forward[1]);
     hero.pitch = Math.asin(clamp(forward[2], -1, 1));
+    this.track(frame, t, dt);
     simulate(dt, t);
     hero.z = hero.ground + head[13];
     const layer = this.layer;
@@ -512,8 +844,18 @@ class WinterVR {
     this.sizeEyes(views);
     const showSize = performance.now() < this.noticeUntil;
     if (showSize) this.prepareNotice(head);
-    const rays = Array.from(this.activeRays, (s) => this.aim(frame, s)).filter(Boolean);
+    this.prepareCards();
+    // A ray is drawn while the trigger is held and, with the replies open, wherever it can choose.
+    const rays = [];
+    for (const s of this.activeRays.size || catUI.open ? session.inputSources : []) {
+      const ray = this.aim(frame, s);
+      if (ray && (this.activeRays.has(s) || ray.pick)) rays.push(ray);
+      if (ray?.pick?.reply >= 0) catUI.point(ray.pick.reply);
+    }
     this.rays = rays;
+    const drawn = [...rays];
+    for (const { ball, at } of this.hands.values()) if (ball && at) drawn.push({ ball: [...at, 0.046] });
+    const cards = [this.speech, this.replies, this.scoreboard].filter((c) => c.visible);
     this.eyeViews = [];
     for (const { v, vp } of views) {
       const m = v.transform.matrix;
@@ -523,11 +865,12 @@ class WinterVR {
         proj: v.projectionMatrix,
         basis: this.basis(m),
         eye: this.point(m),
-        rays,
+        rays: drawn,
       };
       if (!target.viewport) continue;
       this.eyeViews.push({ side: v.eye, eye: target.eye, basis: target.basis, viewport: target.viewport });
       renderer.render(hero, sky, target);
+      for (const card of cards) card.draw();
       if (showSize) this.drawNotice();
     }
     renderer.gl.bindFramebuffer(renderer.gl.FRAMEBUFFER, null);
@@ -550,7 +893,8 @@ class WinterVR {
     hero.stop();
     panel("");
     releaseAll();
-    if (locked) document.exitPointerLock();
+    looking.release();
+    catUI.close();
     street.classList.add("split");
     $("#splitTools").hidden = false;
     $("#marker").hidden = true;

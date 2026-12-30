@@ -7,20 +7,22 @@
 <meta name="description" content="Прогулка по трёхмерной зимней Варшавской. Реконструкция по видео 12 декабря 2026 года. Картографические данные © OpenStreetMap contributors, ODbL. https://www.openstreetmap.org/copyright">
 <title>Варшавская · Зимний бульвар</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23152729' /%3E%3Cpath d='M16 4v24M6 10l20 12M6 22l20-12' stroke='%23e1eabc' stroke-width='3' /%3E%3C/svg%3E">
-<link rel="stylesheet" href="app/walk.css?v=3b7afb5c1326">
+<link rel="stylesheet" href="app/walk.css?v=dae86ce0dce0">
 <link rel="canonical" href="https://krestnikov.org/vr_worlds/worlds/moscow_home/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://krestnikov.org/vr_worlds/worlds/moscow_home/">
 <meta property="og:title" content="Варшавская · Зимний бульвар">
 <meta property="og:description" content="Пройдите по заснеженному бульвару от новогодней ёлки до пекарни. Поддерживается Sony PS VR2 на ПК.">
-<meta property="og:image" content="https://krestnikov.org/vr_worlds/worlds/moscow_home/assets/avenue.jpg?v=c6b383938607">
+<meta property="og:image" content="https://krestnikov.org/vr_worlds/worlds/moscow_home/assets/avenue.jpg?v=487168d14bdf">
 <script>if(location.protocol==="http:" && location.hostname==="krestnikov.org")location.replace("https://"+location.host+location.pathname+location.search+location.hash)</script>
-<link rel="preload" as="image" href="assets/lamps.webp?v=28a25f2b4503">
-<link rel="preload" as="image" href="assets/facades.webp?v=eb5f1b843b99">
-<link rel="preload" as="image" href="assets/shops.webp?v=bfba33ad21dc">
-<link rel="preload" as="image" href="assets/snowdetail.webp?v=59b70702f822">
-<link rel="preload" as="image" href="assets/display.png?v=ecaf714feb5a">
+<link rel="preload" as="fetch" crossorigin href="assets/streets.bin?v=d8c906166740">
+<link rel="preload" as="fetch" crossorigin href="assets/walk.wasm?v=ff57c79aee91">
+<link rel="preload" as="fetch" crossorigin href="assets/lamps.webp?v=28a25f2b4503">
+<link rel="preload" as="fetch" crossorigin href="assets/facades.webp?v=eb5f1b843b99">
+<link rel="preload" as="fetch" crossorigin href="assets/shops.webp?v=bfba33ad21dc">
+<link rel="preload" as="fetch" crossorigin href="assets/snowdetail.webp?v=59b70702f822">
+<link rel="preload" as="fetch" crossorigin href="assets/display.png?v=ecaf714feb5a">
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -48,10 +50,13 @@
 <symbol id="ic-tour" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="5.6"/><ellipse cx="12" cy="12" rx="5.6" ry="10"/><path d="M12 2v20M2 12h20"/></symbol>
 <symbol id="ic-compare" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M12 2v20M5 14l2-2 2 2m6-4 4 3-4 3z"/></symbol>
 <symbol id="ic-pause" viewBox="0 0 24 24"><path stroke-width="3.5" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="ic-cat" viewBox="0 0 24 24"><path d="M4.2 12.6 3.7 4l5 3.1a10.6 10.6 0 0 1 6.6 0L20.3 4l-.5 8.6c.5 5-3.4 7.9-7.8 7.9s-8.3-2.9-7.8-7.9Z"/><path d="M8.7 12.3v.9m6.6-.9v.9" stroke-width="2.2"/><path d="M12 16.1v.6m-2.2.7c.9.7 1.7.6 2.2-.2.5.8 1.3.9 2.2.2"/></symbol>
+<symbol id="ic-call" viewBox="0 0 24 24"><path d="M4 5.5h16a1.6 1.6 0 0 1 1.6 1.6v8.8a1.6 1.6 0 0 1-1.6 1.6h-8.2L7 21.3v-3.8H4a1.6 1.6 0 0 1-1.6-1.6V7.1A1.6 1.6 0 0 1 4 5.5Z"/><path d="M7.6 11.5h.1m4.25 0h.1m4.25 0h.1" stroke-width="2.4"/></symbol>
+<symbol id="ic-together" viewBox="0 0 24 24"><circle cx="8" cy="5.2" r="2.4"/><path d="M8 10v5.2l-2.6 5.8M8 15.2l2.7 5.8M4.4 13.3 8 10l4.2 2.8"/><path d="M15 20.5v-5.3l-.7-4.2 2 1.2h2.4l2-1.2-.7 4.2v5.3m-2.5-3.3v3.3"/></symbol>
 </svg>
 <main id="street">
  <div class="splash" id="splash">
-  <img src="assets/avenue.jpg?v=c6b383938607" alt="">
+  <img src="assets/avenue.jpg?v=487168d14bdf" alt="">
   <div class="startup"><div id="state" role="status">Открываю бульвар</div><div id="progress"><i></i></div>
   <button id="retry" hidden>Попробовать снова</button>
 </div>
@@ -63,6 +68,7 @@
   <div><div class="eyebrow">Москва · Зимний вечер</div><h1>Варшавская</h1></div></div>
   <nav aria-label="Настройки прогулки">
    <button class="glass icon" id="audio" title="Включить звук  ·  V" aria-label="Включить звук" aria-pressed="false"><svg><use href="#ic-mute"/></svg></button>
+   <button class="glass" data-panel="catPanel" id="catBtn" title="СберКот" aria-controls="catPanel" aria-expanded="false" aria-label="СберКот" hidden><svg><use href="#ic-cat"/></svg><span>СберКот</span></button>
    <button class="glass" data-panel="weather" id="weatherBtn" title="Погода  ·  P" aria-controls="weather" aria-expanded="false" aria-label="Погода"><svg><use href="#ic-snow"/></svg><span>Погода</span></button>
    <button class="glass" data-panel="map" id="mapBtn" title="Карта  ·  M" aria-controls="map" aria-expanded="false" aria-label="Карта"><svg><use href="#ic-map"/></svg><span>Карта</span></button>
 
@@ -71,6 +77,22 @@
    <button class="glass icon" id="fullscreen" title="На весь экран  ·  F" aria-label="На весь экран"><svg><use href="#ic-expand"/></svg></button>
   </nav>
  </header>
+ <section class="panel" id="catPanel" hidden aria-label="СберКот">
+  <div class="row"><h2>СберКот</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
+  <div class="friend"><span class="portrait"><svg><use href="#ic-cat"/></svg></span><div><b id="catMode">Гуляет</b><span id="catWhere"></span></div></div>
+  <div class="pair">
+   <button class="action" id="catCall"><svg><use href="#ic-call"/></svg><span>Позвать</span></button>
+   <button class="action quietly" id="catFollow"><svg><use href="#ic-together"/></svg><span>Гулять вместе</span></button>
+  </div>
+  <div class="pair slim">
+   <button id="catFind"><svg><use href="#ic-locate"/></svg><span>Подойти к нему</span></button>
+   <button id="catMap"><svg><use href="#ic-map"/></svg><span>На карте</span></button>
+  </div>
+  <div id="catOffers" class="offers" role="group" aria-label="Чем заняться"></div>
+  <div class="setting"><label for="catVoice">Голос</label><input id="catVoice" type="checkbox" checked></div>
+  <p class="instructions" id="catVoiceHint"></p>
+  <div class="setting"><label for="catShown">СберКот на бульваре</label><input id="catShown" type="checkbox" checked></div>
+ </section>
  <section class="panel" id="vr" hidden aria-label="Sony PS VR2">
   <div class="row"><h2>Sony PS VR2</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
   <p class="instructions" id="vrStatus" role="status">Проверяю подключение гарнитуры…</p>
@@ -94,6 +116,10 @@
    <p><span>Поворот на 30°</span><b>Правый стик</b></p>
    <p><span>Сменить разрешение</span><b>R3</b></p>
    <p><span>Перенос по лучу</span><b>L2 / R2</b></p>
+   <p class="withCat"><span>Поговорить, выбрать ответ</span><b>Луч на кота, L2 / R2</b></p>
+   <p class="withCat"><span>Позвать или отпустить кота</span><b>L1</b></p>
+   <p class="withCat"><span>Слепить и бросить снежок</span><b>Держать R1, взмах</b></p>
+   <p class="withCat"><span>Погладить</span><b>Рука у головы</b></p>
    <p><span>Пауза анимации</span><b>× / □</b></p>
    <p><span>К ёлке</span><b>○ / △</b></p>
   </div>
@@ -118,22 +144,31 @@
   <div class="row"><h2>Карта бульвара</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
   <div class="plan" id="planWrap"><canvas id="miniMap" width="720" height="870" aria-label="Укажите место, куда хотите дойти"></canvas><div id="hotspots"></div></div>
   <div class="maptip">Нажмите на дорожку, чтобы дойти до неё. Цифры сразу переносят к выбранному виду.</div>
-  <div class="maplegend"><span><i></i>Вы здесь</span><small>© OpenStreetMap · ODbL</small></div>
+  <div class="maplegend"><span><i></i>Вы здесь</span><span class="withCat" id="catLegend"><svg><use href="#ic-cat"/></svg>СберКот</span><small>© OpenStreetMap · ODbL</small></div>
  </section>
 
  <section class="panel" id="help" hidden aria-label="Управление">
   <div class="row"><h2>Управление</h2><button class="mini" data-close aria-label="Закрыть"><svg><use href="#ic-close"/></svg></button></div>
   <div class="desktop shortcuts">
-   <p><span>Идти</span><b>W A S D</b></p><p><span>Быстрый шаг</span><b>Shift</b></p>
-   <p><span>Осмотреться</span><b>Тяните мышью</b></p>
-   <p><span>Захватить мышь</span><b>L</b></p><p><span>Приблизить</span><b>Колесо</b></p>
-   <p><span>Выбрать место</span><b>1 – 5</b></p><p><span>Скрыть меню</span><b>H</b></p>
-   <p><span>К началу</span><b>R</b></p><p><span>Отмена</span><b>Esc</b></p>
-   <button class="labelled" id="lock"><svg><use href="#ic-capture"/></svg>Смотреть по движению мыши</button>
+   <p><span>Идти</span><b>W A S D</b></p><p><span>Бежать</span><b>Shift</b></p>
+   <p><span>Осмотреться</span><b id="lookHelp">Тяните мышью</b></p>
+   <p><span id="lookKeyHelp">Захватить мышь</span><b id="lookKey">L</b></p>
+   <p><span>Приблизить</span><b>Колесо</b></p>
+   <p class="withCat"><span>Поговорить со СберКотом</span><b>E</b></p><p class="withCat"><span>Позвать его</span><b>C</b></p>
+   <p class="withCat"><span>Отпустить, закончить игру</span><b>Q</b></p>
+   <p class="withCat"><span>Бросить снежок</span><b>Клик при захвате мыши</b></p>
+   <p><span>Выбрать место</span><b>1 – 5</b></p><p><span>К началу</span><b>R</b></p>
+   <p><span>Скрыть меню</span><b>H</b></p>
+   <button class="labelled" id="lock" aria-pressed="false"><svg><use href="#ic-capture"/></svg>Смотреть мышью  ·  L</button>
+   <label class="range" for="mouseGain"><span><svg><use href="#ic-mouse"/></svg>Чувствительность мыши</span><output id="mouseVal">100 %</output></label>
+   <input type="range" id="mouseGain" min="20" max="250" step="5" value="100">
+   <div class="setting" id="captureSetting"><label for="autoLock">Захватывать мышь щелчком</label><input id="autoLock" type="checkbox" checked></div>
+   <div class="setting"><label for="invertY">Инверсия по вертикали</label><input id="invertY" type="checkbox"></div>
   </div>
-  <div class="touch instructions">Ведите пальцем по левому джойстику, чтобы идти. Потяните в любой другой части экрана, чтобы осмотреться. Разведите два пальца для приближения.</div>
-  <p class="instructions">Нажмите на снег, чтобы подойти к месту. Управление вручную останавливает маршрут.</p>
+  <div class="touch instructions">Ведите пальцем по левому джойстику, чтобы идти. Потяните в любой другой части экрана, чтобы осмотреться. Разведите два пальца для приближения. <span class="withCat">Коснитесь СберКота, чтобы поговорить.</span></div>
+  <p class="instructions" id="walkHelp">Нажмите на снег, чтобы подойти к месту. Управление вручную останавливает маршрут.</p>
   <div class="setting"><label for="quality">Качество на экране</label><select id="quality"><option value="auto">Авто</option><option value="high">Высокое</option><option value="low">Экономное</option></select></div>
+  <p class="instructions" id="renderSize"></p>
   <div class="setting"><label for="sway">Покачивание при ходьбе</label><input id="sway" type="checkbox" checked></div>
   <div class="setting"><label for="compat">Режим без WebGL</label><input id="compat" type="checkbox"></div>
   <button class="labelled" id="resetView"><svg><use href="#ic-home"/></svg>Вернуться к ёлке</button>
@@ -145,28 +180,42 @@
   <div id="keys" class="glass desktop">
    <span class="cluster"><span class="row-keys"><kbd data-key="KeyW">W</kbd></span><span class="row-keys"><kbd data-key="KeyA">A</kbd><kbd data-key="KeyS">S</kbd><kbd data-key="KeyD">D</kbd></span></span>
    <span>Идти</span><i></i>
-   <svg><use href="#ic-mouse"/></svg><span>Осмотреться</span><i></i>
-   <kbd class="wide">Shift</kbd><span>Быстрее</span>
+   <svg><use href="#ic-mouse"/></svg><span id="lookHint">Осмотреться</span><i></i>
+   <kbd class="wide">Shift</kbd><span>Бежать</span><i class="withCat"></i>
+   <kbd class="wide withCat">C</kbd><span class="withCat">Позвать кота</span>
   </div>
   <div id="local" hidden><div class="eyebrow"><svg><use href="#ic-locate"/></svg>Сейчас здесь</div><div id="placename">Перед ёлкой</div></div>
   <button id="auto" class="glass"><svg><use href="#ic-route"/></svg><span>Автопрогулка</span></button>
  </footer>
  <div id="splitTools" hidden><button id="recenter" class="glass icon" aria-label="Выровнять взгляд"><svg><use href="#ic-locate"/></svg></button><button id="splitEnd" class="glass icon" aria-label="Выйти из стереорежима"><svg><use href="#ic-close"/></svg></button></div>
  <div id="marker" hidden><div></div></div>
- <div id="dot"></div>
+ <div id="snowHit" aria-hidden="true"></div>
+ <div id="dot"><i></i></div>
+ <div id="bubble" aria-hidden="true"><svg class="tail" viewBox="-14 -8 28 30"><path d="M-12-8C-6-2-5 8 0 21 4 9 7-1 12-8Z"/></svg><i class="toward"><svg><use href="#ic-left"/></svg></i><p id="line"></p></div>
+ <div id="catSays" class="sr" aria-live="polite"></div>
+ <div id="game" class="glass" role="group" aria-label="Игра со СберКотом" hidden><div><b id="gameTitle"></b><span id="gameText"></span></div><output id="gameScore"></output><button class="mini" id="gameStop" title="Закончить  ·  Q" aria-label="Закончить"><svg><use href="#ic-close"/></svg></button></div>
+ <button id="prompt" class="glass" hidden><kbd class="wide">E</kbd><svg class="tap"><use href="#ic-call"/></svg><span>Поговорить</span></button>
+ <div id="choices" role="group" aria-label="Разговор со СберКотом" hidden><div class="choiceHead"><svg><use href="#ic-cat"/></svg><b>СберКот</b><button class="mini" id="choiceClose" aria-label="Закончить разговор"><svg><use href="#ic-close"/></svg></button></div><div id="choiceList"></div><small id="choiceHint"></small></div>
  <div id="notice" role="status"></div>
  <button id="reveal" class="glass icon" aria-label="Показать меню" hidden><svg><use href="#ic-eye"/></svg></button>
 </main>
 
-<script id="assets" type="application/json">{"web":true,"display":"assets/display.png?v=ecaf714feb5a","facades":"assets/facades.webp?v=eb5f1b843b99","lamps":"assets/lamps.webp?v=28a25f2b4503","shops":"assets/shops.webp?v=bfba33ad21dc","snowdetail":"assets/snowdetail.webp?v=59b70702f822","reflection":"assets/reflection.webp?v=16e5149738bd","transfer":8551753,"mesh":"assets/streets.bin?v=d8c906166740","software":"assets/walk.wasm?v=91d05a671405"}</script>
+<script id="assets" type="application/json">{"web":true,"display":"assets/display.png?v=ecaf714feb5a","facades":"assets/facades.webp?v=eb5f1b843b99","lamps":"assets/lamps.webp?v=28a25f2b4503","shops":"assets/shops.webp?v=bfba33ad21dc","snowdetail":"assets/snowdetail.webp?v=59b70702f822","reflection":"assets/reflection.webp?v=16e5149738bd","transfer":8562674,"mesh":"assets/streets.bin?v=d8c906166740","software":"assets/walk.wasm?v=ff57c79aee91","cat":"assets/sberkot.bin?v=59dfc52be957","voice":"assets/sberkot_voice.bin?v=4a7b014a2312"}</script>
 
-<script defer src="app/shaders.js?v=9d47aa58528d"></script>
-<script defer src="app/weather.js?v=bef344f3275e"></script>
-<script defer src="app/renderer.js?v=4ba32d90e09a"></script>
-<script defer src="app/cpu.js?v=0d9f1ae36d77"></script>
-<script defer src="app/navigation.js?v=066c25b6d564"></script>
-<script defer src="app/sound.js?v=eded435736b1"></script>
-<script defer src="app/vr.js?v=dfd29d54651d"></script>
-<script defer src="app/app.js?v=54342ea1d37c"></script>
+<script defer src="app/shaders.js?v=63ede8d8f6fa"></script>
+<script defer src="app/weather.js?v=afca3656964b"></script>
+<script defer src="app/renderer.js?v=be0c55e0b11a"></script>
+<script defer src="app/quality.js?v=f54f5e835214"></script>
+<script defer src="app/cpu.js?v=71c91944baa7"></script>
+<script defer src="app/navigation.js?v=288c8d14b39c"></script>
+<script defer src="app/sound.js?v=c910a955c342"></script>
+<script defer src="app/cat.js?v=01446243cdc6"></script>
+<script defer src="app/cat_gl.js?v=9f80f7c8aaa2"></script>
+<script defer src="app/cat_fx.js?v=6faa9efbd412"></script>
+<script defer src="app/cat_talk.js?v=8b5646f14f9f"></script>
+<script defer src="app/cat_play.js?v=3fb1c9bdfbc5"></script>
+<script defer src="app/looking.js?v=3eaea53f49c6"></script>
+<script defer src="app/vr.js?v=9de403b1872b"></script>
+<script defer src="app/app.js?v=a0c614f05078"></script>
 </body>
 </html>

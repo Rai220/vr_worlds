@@ -95,6 +95,9 @@ main,
   cursor: grab;
   touch-action: none;
 }
+.fps #world {
+  cursor: default;
+}
 #world.dragging {
   cursor: grabbing;
 }
@@ -599,17 +602,38 @@ kbd.down {
 #dot {
   display: none;
   position: absolute;
-  top: 50%;
-  left: 50%;
+  top: calc(50% - 2.5px);
+  left: calc(50% - 2.5px);
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: #fffff2;
-  box-shadow: 0 0 4px #0007;
+  box-shadow: 0 0 0 1px #1b252066, 0 0 4px #0007;
   pointer-events: none;
 }
 .locked #dot {
   display: block;
+}
+/* A ring leaves the aiming point together with the snowball. */
+#dot i {
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+  border: 1.5px solid #fffff2;
+  opacity: 0;
+}
+#dot.thrown i {
+  animation: thrown 0.34s ease-out;
+}
+@keyframes thrown {
+  from {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
 }
 #notice {
   position: absolute;
@@ -659,15 +683,15 @@ kbd.down {
 .hiddenUI #dot,
 .hiddenUI #hint-touch,
 .locked header,
-.locked #keys,
-.locked #local,
+.locked footer,
 .locked .contrast {
   opacity: 0;
   pointer-events: none;
 }
 .hiddenUI header button,
 .hiddenUI footer button,
-.locked header button {
+.locked header button,
+.locked footer button {
   pointer-events: none;
 }
 @media (max-width: 970px) {
@@ -698,6 +722,9 @@ kbd.down {
   }
   .touch {
     display: flex;
+  }
+  .touch.instructions {
+    display: block;
   }
   #hint-touch {
     position: absolute;
@@ -964,7 +991,12 @@ kbd.down {
 .split #dot,
 .split #reveal,
 .split .panel,
-.split #marker {
+.split #marker,
+.split #bubble,
+.split #prompt,
+.split #choices,
+.split #game,
+.split #snowHit {
   display: none !important;
 }
 .split::after {
@@ -1110,6 +1142,537 @@ kbd.down {
   #vrQuality {
     max-width: 100%;
     font-size: 12px;
+  }
+}
+
+/* СберКот. Rows and hints about him appear only when he has arrived. */
+#street:not(.hasCat) .withCat {
+  display: none !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 18px;
+}
+.friend .portrait {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: #1f9d49;
+  color: #fff;
+}
+.friend .portrait svg {
+  width: 29px;
+  height: 29px;
+}
+.friend b {
+  display: block;
+  font-size: 16px;
+  font-weight: 580;
+}
+.friend div span {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pair {
+  display: flex;
+  gap: 8px;
+}
+.pair button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  border-radius: 60px;
+  font-size: 13.5px;
+}
+.pair svg {
+  width: 18px;
+  height: 18px;
+}
+.pair .action {
+  background: var(--tone);
+  color: #20332c;
+}
+.pair .action.quietly {
+  background: #edf6f014;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+.pair .action:not(.quietly):hover {
+  background: #eefac6;
+}
+.pair.slim {
+  margin: 6px 0 4px;
+}
+.pair.slim button {
+  height: 38px;
+  font-size: 13px;
+  color: var(--tone);
+}
+.offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--stroke);
+  margin-top: 8px;
+}
+.offers:empty {
+  display: none;
+}
+.offers button {
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--stroke);
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 520;
+}
+#catPanel .setting {
+  min-height: 46px;
+  padding: 0;
+}
+#catPanel .instructions {
+  margin: -5px 0 11px;
+  font-size: 12px;
+}
+#catLegend {
+  color: #a9dfb4;
+}
+#catLegend svg {
+  width: 16px;
+  height: 16px;
+}
+#lock[aria-pressed="true"] {
+  background: var(--tone);
+  color: #243329;
+}
+#help .range {
+  margin-top: 17px;
+}
+#help .shortcuts input[type="range"] {
+  margin-bottom: 14px;
+}
+#renderSize {
+  margin: 8px 0 13px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* Speech stays legible both on lit snow and against the night sky. */
+#bubble {
+  position: fixed; /* never widens the page while the window is being resized */
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: max-content;
+  max-width: min(318px, 74vw);
+  min-width: 92px;
+  padding: 12px 17px 13px;
+  border-radius: 20px;
+  background: #fffdf6;
+  color: #1c2a25;
+  box-shadow:
+    0 0 0 1px #16251f1f,
+    0 5px 22px #0a111057;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.17s,
+    visibility 0s 0.17s;
+}
+#bubble.show {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.17s;
+}
+#bubble p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 480;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+#bubble .tail {
+  position: absolute;
+  left: -14px;
+  top: -8px;
+  width: 28px;
+  height: 30px;
+  transform-origin: 14px 8px;
+  fill: #fffdf6;
+  stroke: none;
+}
+#bubble .toward {
+  display: none;
+  place-items: center;
+  position: absolute;
+  top: calc(50% - 15px);
+  right: 9px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #1f9d49;
+  color: #fff;
+}
+#bubble .toward svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.3;
+  transform: rotate(180deg);
+}
+#bubble.away {
+  padding-right: 50px;
+}
+#bubble.away.left {
+  padding: 12px 17px 13px 50px;
+}
+#bubble.away .tail {
+  display: none;
+}
+#bubble.away .toward {
+  display: grid;
+}
+#bubble.away.left .toward {
+  right: auto;
+  left: 9px;
+}
+#bubble.away.left .toward svg {
+  transform: none;
+}
+#prompt {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 112px;
+  transform: translateX(-50%);
+  padding: 0 19px 0 11px;
+  font-size: 14px;
+  background: rgba(20, 26, 27, 0.82);
+}
+#prompt .tap {
+  display: none;
+}
+#game {
+  position: absolute;
+  z-index: 4;
+  top: 93px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: max-content;
+  max-width: min(520px, calc(100vw - 2 * var(--pad)));
+  height: auto;
+  min-height: 54px;
+  padding: 9px 11px 9px 21px;
+  border-radius: 19px;
+  background: rgba(20, 26, 27, 0.82);
+}
+.locked #game,
+.hiddenUI #game {
+  top: 26px;
+}
+.locked #gameStop {
+  visibility: hidden;
+}
+#game b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+#game div span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+#game div span:empty {
+  display: none;
+}
+#gameScore {
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+}
+#gameStop {
+  flex: none;
+}
+#choices {
+  position: absolute;
+  z-index: 6;
+  right: var(--pad);
+  bottom: 96px;
+  width: min(316px, calc(100vw - 2 * var(--pad)));
+  padding: 13px;
+  border-radius: 20px;
+  border: 1px solid var(--stroke);
+  background: rgba(19, 27, 27, 0.92);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 14px 44px #0c0e1347;
+}
+.choiceHead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 0 8px 8px;
+  color: var(--tone);
+  font-size: 14px;
+}
+.choiceHead b {
+  flex: 1;
+  font-weight: 600;
+}
+#choiceList button {
+  display: grid;
+  grid-template-columns: 25px 1fr;
+  gap: 11px;
+  width: 100%;
+  min-height: 43px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 12px;
+  text-align: left;
+  white-space: normal;
+  font-size: 14.5px;
+}
+#choiceList span {
+  min-width: 0;
+}
+#choiceList small {
+  display: block;
+  margin-top: 1px;
+  font-size: 12px;
+  font-weight: 420;
+  color: var(--muted);
+}
+#choiceList kbd {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+#choiceList button.chosen {
+  background: #e1eabc24;
+  box-shadow: inset 0 0 0 1px #e1eabc80;
+}
+#choiceHint {
+  display: block;
+  padding: 8px 8px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+#choiceHint:empty {
+  display: none;
+}
+.locked #choiceClose {
+  visibility: hidden;
+}
+.covered,
+.talking #keys {
+  visibility: hidden;
+}
+.inviting #hint-touch {
+  visibility: hidden;
+}
+/* Snow in the face: wet blots at the rim, the middle stays clear. */
+#snowHit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden;
+}
+#snowHit::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax;
+  transform: translateX(var(--side, 0)) rotate(var(--spin, 0deg));
+  background:
+    radial-gradient(ellipse 13% 10% at 29% 39%, #fbfdff 40%, #f3f8ffb8 62%, transparent 100%),
+    radial-gradient(ellipse 8% 11% at 70% 33%, #fbfdff 35%, #f3f8ff99 60%, transparent 100%),
+    radial-gradient(ellipse 10% 7% at 66% 66%, #fbfdff 38%, #f3f8ffa6 60%, transparent 100%),
+    radial-gradient(ellipse 7% 8% at 35% 68%, #fbfdff 30%, #f3f8ff8c 60%, transparent 100%),
+    radial-gradient(circle at 50% 50%, transparent 17%, #eef5fd59 38%, #f8fbffd9 58%);
+}
+#snowHit.show {
+  animation: snowHit 1.85s cubic-bezier(0.3, 0, 0.6, 1);
+}
+@keyframes snowHit {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 0.93;
+  }
+  34% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #snowHit.show {
+    animation: snowHitCalm 1.2s linear;
+  }
+  #dot.thrown i {
+    animation: none;
+  }
+}
+@keyframes snowHitCalm {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 0.38;
+  }
+}
+@media (max-width: 1180px) and (min-width: 971px) {
+  nav #mediaBtn span {
+    display: none;
+  }
+  nav #mediaBtn {
+    padding: 0;
+    width: var(--b);
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  #prompt {
+    bottom: calc(98px + env(safe-area-inset-bottom));
+    left: auto;
+    right: var(--pad);
+    transform: none;
+    padding: 0 17px 0 14px;
+  }
+  #prompt kbd,
+  #choiceHint {
+    display: none;
+  }
+  #prompt .tap {
+    display: block;
+  }
+  #bubble p {
+    font-size: 14.5px;
+  }
+  #choices {
+    bottom: calc(158px + env(safe-area-inset-bottom));
+  }
+  #game {
+    top: calc(80px + env(safe-area-inset-top));
+    padding-left: 16px;
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  #choices {
+    left: var(--pad);
+    right: var(--pad);
+    width: auto;
+    padding: 11px;
+  }
+  #choiceList {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  #choiceList button {
+    grid-template-columns: 1fr;
+    padding: 6px 12px;
+    background: #edf6f00d;
+  }
+  #choiceList button:first-child:nth-last-child(odd) {
+    grid-column: span 2;
+  }
+  /* The sheet takes the place of the joystick while he waits for an answer. */
+  #choices {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .talking #stick,
+  .talking #hint-touch,
+  .talking footer {
+    visibility: hidden;
+  }
+  #choiceList kbd,
+  #choiceList small {
+    display: none;
+  }
+  #game {
+    top: calc(63px + env(safe-area-inset-top));
+    width: calc(100vw - 2 * var(--pad));
+  }
+  .withPanel #game {
+    visibility: hidden;
+  }
+  #game div {
+    flex: 1;
+  }
+}
+@media (max-width: 425px) {
+  #game {
+    top: calc(119px + env(safe-area-inset-top));
+  }
+}
+@media (max-width: 400px) {
+  nav #vrBtn {
+    width: var(--b);
+    padding: 0;
+  }
+  nav #vrBtn span {
+    display: none;
+  }
+}
+@media (max-height: 560px) {
+  .withPanel #game,
+  .talking #hint-touch,
+  .talking footer {
+    visibility: hidden;
+  }
+  #choices {
+    bottom: 14px;
+    width: 286px;
+    padding: 9px 11px 11px;
+  }
+  .choiceHead {
+    padding-bottom: 4px;
+  }
+  #choiceList button {
+    min-height: 38px;
+    font-size: 14px;
+  }
+  #choiceList small {
+    display: none;
+  }
+  #game {
+    top: 66px;
+  }
+  #prompt {
+    bottom: 72px;
   }
 }
 
