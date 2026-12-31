@@ -69,9 +69,9 @@
 #grid .isFilm img{object-fit:contain;background:#14251d}
 #album .bar #archSwitch{background:#e7dfcd;color:#1e3c31}
 #album .bar #archSwitch[aria-pressed=true]{color:#fff7e3;background:#71452c}
-#bonnet{pointer-events:auto;position:fixed;left:50%;bottom:116px;transform:translateX(-50%);z-index:2;color:#262d21;background:#f2da9e;box-shadow:0 2px 9px #17180755;border:1px solid #ffe7ae;font:650 14px system-ui;white-space:nowrap}
-#bonnet:hover{background:#fff3cc}
-#bonnet[aria-pressed=true]{background:#193829;color:#fff3cc}
+:is(#bonnet,#useDoor){pointer-events:auto;position:fixed;left:50%;bottom:116px;transform:translateX(-50%);z-index:2;color:#262d21;background:#f2da9e;box-shadow:0 2px 9px #17180755;border:1px solid #ffe7ae;font:650 14px system-ui;white-space:nowrap}
+:is(#bonnet,#useDoor):hover{background:#fff3cc}
+:is(#bonnet,#useDoor)[aria-pressed=true]{background:#193829;color:#fff3cc}
 @media(max-width:730px){
  .duo{grid-template-columns:1fr}
  #negative #largePhoto,#single #still,#single #stillOriginal,#negative #comparison{height:min(24dvh,62vw)}
@@ -88,16 +88,16 @@
  #album .bar h2{font-size:17px}
  #album .bar button{padding:8px 11px;font-size:13px}
  #album .bar #archSwitch[aria-pressed=true]{font-size:12px}
- #bonnet{left:auto;right:3.5vw;bottom:157px;transform:none;font-size:12px;padding:10px}
+ :is(#bonnet,#useDoor){left:auto;right:3.5vw;bottom:157px;transform:none;font-size:12px;padding:10px}
 }
-@media(max-width:370px){#bonnet{bottom:175px}#negative .line button{padding:7px 9px}}
+@media(max-width:370px){:is(#bonnet,#useDoor){bottom:175px}#negative .line button{padding:7px 9px}}
 @media(max-height:545px) and (orientation:landscape){
  .duo{grid-template-columns:3fr 4fr}
  #negative #largePhoto,#single #still,#single #stillOriginal,#negative #comparison{height:44dvh}
  #negative .viewModes{padding:0 9px 6px}
  .duo figcaption{padding:4px 9px;font-size:11px}
  #negative .line{padding:6px 11px}
- #bonnet{bottom:86px;left:50%;right:auto;transform:translateX(-50%);padding:7px 10px;font-size:12px}
+ :is(#bonnet,#useDoor){bottom:86px;left:50%;right:auto;transform:translateX(-50%);padding:7px 10px;font-size:12px}
 }
 
 #single .refLine:not(:has(a:not([hidden]))){display:none}
@@ -111,7 +111,29 @@
 #originalFrame img{display:block;height:64dvh;width:100%;object-fit:contain}
 #originalFrame figcaption{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;color:#fff8e7;padding:12px 8px;font:14px system-ui}
 #originalFrame a{color:#ffe0a1}
+#originalFrame figcaption{align-items:center}
+#followFrame{background:#ffe1a1;color:#1f352b;font-weight:600}
+#followFrame:hover{background:#fff0c9}
+@media(max-width:560px),(max-height:540px){
+ #originalFrame img{height:min(59dvh,calc(90dvh - 186px))}
+ #originalFrame figcaption{padding:8px 1px;gap:9px}
+ #followFrame{width:100%;order:-1;min-height:39px}
+}
 @media(max-width:630px){#filmGrid{padding:12px;grid-template-columns:1fr 1fr;gap:12px 8px}#filmGrid button{min-width:0}#album .bar h2{font-size:clamp(14px,4vw,17px)}}
+
+#explore19,#period19{display:flex;flex-wrap:wrap;gap:6px;padding:14px 28px;background:#eae4d6;border-bottom:1px solid #233c2e24;align-items:center}
+#explore19 button,#period19 button{font:600 14px system-ui;line-height:1.1;background:#fcf9f0;color:#214234;border:1px solid #173e3330;border-radius:22px;min-height:34px;padding:8px 14px}
+#explore19 button:hover,#period19 button:hover,#period19 button[aria-pressed=true]{background:#244933;color:#fff}
+#explore19 strong{font:normal 19px Georgia;margin-right:9px}
+#when19{width:100%;margin:3px 0 0;line-height:1.36;font-size:14px}
+#album:is(.full,.recordings) #explore19,#album:not(.recordings) #period19,#album.full #period19{display:none}
+#filmGrid .archiveTile span{font-variant-numeric:tabular-nums}
+#album:not(.recordings) #filmGrid{display:none}
+#stamp{overflow-wrap:normal}
+#memoryFoot #stamp{font-size:11px}
+#help .evidence19{display:flex;flex-wrap:wrap;gap:12px}
+#help .evidence19 a{color:inherit}
+@media(max-width:680px){#explore19,#period19{padding:10px 12px;gap:5px}#explore19 strong{width:100%;font-size:17px}#explore19 button,#period19 button{font-size:12px;padding:7px 11px}#when19{font-size:12px}#memoryFoot #stamp{font-size:10px}}
 
 #memory{position:fixed;z-index:4;top:86px;right:3vw;background:#f9f4e8;padding:8px;border-radius:12px;box-shadow:0 6px 34px #09140b5c,0 0 0 1px #1728191a;width:clamp(226px,23vw,348px);max-width:none;color:#20362a}
 #memory button,#negative button{color:inherit}
@@ -152,6 +174,19 @@
 #memoryFoot{padding:6px 4px 1px;text-align:left}
 #memoryFoot #stamp{line-height:1.32}
 #noDirect{position:fixed;z-index:5;left:50%;bottom:clamp(112px,18vh,185px);transform:translateX(-50%);width:max-content;max-width:85vw;border-radius:9px;background:#142a20ed;color:#fff8e7;padding:10px 15px;font:14px/1.4 system-ui;pointer-events:none;text-align:center}
+@media (orientation:landscape) and (max-height:480px) {
+ #memory{padding:4px;width:clamp(180px,30vw,210px)}
+ #memoryFoot{padding:2px 2px 0}
+ #memoryFoot #stamp{font-size:10px;line-height:1.16}
+ #memoryHead{padding:0 0 2px 2px}
+}
+@media (orientation:landscape) and (max-height:480px) {
+ #memory{top:50px}
+ #memory img{max-height:clamp(64px,calc(100dvh - 225px - env(safe-area-inset-bottom)),34vh)}
+ #memoryTitle{font-size:14px}
+ #joy{bottom:calc(104px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
 
 body{margin:0}
 .home-link{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;margin:0 0 14px;background:#172c22e6;color:#fff9e7;border:1px solid #ffffff50;border-radius:30px;text-decoration:none;font:500 14px system-ui;pointer-events:auto;box-shadow:0 1px 10px #14201422}
@@ -167,7 +202,7 @@ header #status{margin-top:2px}
 #localFile{width:100%;font:inherit;font-size:13px}
 #localFile::file-selector-button{background:#e7cf9d;color:#1a382a;border:0;border-radius:7px;font-weight:600;padding:9px;cursor:pointer}
 #localMessage{font-size:13px;color:#ffe0a9}
-#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=b1b02b31273c) center center/cover;z-index:7}
+#loading{position:fixed;inset:0;display:grid;place-items:end center;background:linear-gradient(#0a17182e 0%,#0b211911 53%,#0b2119d9 100%),url(../../catalog/lamanoe.jpg?v=939650c7c389) center center/cover;z-index:7}
 #loading section{margin:32px 0 9vh;width:min(412px,87vw);padding:20px 24px;border:1px solid #fbf5de47;border-radius:17px;box-shadow:0 8px 32px #0002;background:#162a20ea;text-align:left}
 #arrival{font:normal 31px Georgia,serif;letter-spacing:-.3px}
 #loading section div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
@@ -216,12 +251,12 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 .yardScene img,.yardScene svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .yardScene img{display:block;object-fit:cover;opacity:0;filter:brightness(.88)}
 #yardImage.ready{opacity:1}
-.yardPin,.yardCompass{position:absolute;transform:translate(-50%,-50%);color:#fff8e4;border-radius:10px;box-shadow:0 1px 8px #05130b70;background:#18352af7;white-space:nowrap}
-.yardPin{padding:8px 13px;border:1px solid #f7e4b77a;font:600 clamp(12px,1.42vw,17px)/1.2 system-ui;min-height:36px}
-.yardPin[data-yard="61"]{background:#942f24;border-color:#ffe0a4}
-.yardPin[data-yard="63"]{background:#26506b;border-color:#abdcf1}
-.yardPin[data-yard="55"]{background:#924623;border-color:#ffe0a4}
-.yardPin[data-yard="63"]:hover,.yardPin[data-yard="61"]:hover,.yardPin:hover,.yardPin[data-yard="55"]:hover,.yardPin:focus-visible{background:#ffe3a7;color:#133326}
+:is(.yardPin,.plotPin),.yardCompass{position:absolute;transform:translate(-50%,-50%);color:#fff8e4;border-radius:10px;box-shadow:0 1px 8px #05130b70;background:#18352af7;white-space:nowrap}
+:is(.yardPin,.plotPin){padding:8px 13px;border:1px solid #f7e4b77a;font:600 clamp(12px,1.42vw,17px)/1.2 system-ui;min-height:36px}
+:is(.yardPin,.plotPin)[data-yard="61"]{background:#942f24;border-color:#ffe0a4}
+:is(.yardPin,.plotPin)[data-yard="63"]{background:#26506b;border-color:#abdcf1}
+:is(.yardPin,.plotPin)[data-yard="55"]{background:#924623;border-color:#ffe0a4}
+:is(.yardPin,.plotPin)[data-yard="63"]:hover,:is(.yardPin,.plotPin)[data-yard="61"]:hover,:is(.yardPin,.plotPin):hover,:is(.yardPin,.plotPin)[data-yard="55"]:hover,:is(.yardPin,.plotPin):focus-visible{background:#ffe3a7;color:#133326}
 .yardCompass{bottom:3%;left:57.25%;transform:translateX(-50%);background:#142b20d9;padding:4px 10px;font:500 13px/1.3 system-ui}
 #yardRetry{position:absolute;left:50%;bottom:34%;transform:translateX(-50%);background:#ffe6b8;color:#183024}
 .yardBottom{font-size:14px;line-height:1.4}
@@ -229,7 +264,7 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 #walkYard:hover{background:#335c47}
 @media(max-width:640px){
  .yardHeading,.yardBottom{padding:12px}.yardHeading h2{font-size:25px}.yardGuide{font-size:11px}
- .yardBottom{display:grid;gap:10px;font-size:13px}.yardPin{padding:6px 8px;min-height:33px}.yardCompass{font-size:11px}
+ .yardBottom{display:grid;gap:10px;font-size:13px}:is(.yardPin,.plotPin){padding:6px 8px;min-height:33px}.yardCompass{font-size:11px}
  #walkYard{min-height:40px}
 }
 @media(max-height:550px) and (min-width:590px){
@@ -237,8 +272,16 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
  .yardScene{grid-area:1/1/3/2;align-self:center}
  .yardHeading,.yardBottom{padding:12px;gap:12px;display:flex;flex-direction:column;align-items:flex-start}
  .yardHeading{position:static;padding-bottom:4px}.yardHeading h2{font-size:23px}.yardGuide{font-size:11px}
- .yardBottom{font-size:12px;justify-content:flex-start}#walkYard,#closeYard{font-size:12px;width:100%}.yardPin{padding:6px 8px;min-height:32px}
+ .yardBottom{font-size:12px;justify-content:flex-start}#walkYard,#closeYard{font-size:12px;width:100%}:is(.yardPin,.plotPin){padding:6px 8px;min-height:32px}
 }
+
+#gardenLayer{background:#e7e4cf;color:#264932;margin-left:auto}
+#gardenLayer[aria-pressed=true]{background:#254b35;color:#fff9ed}
+#yardMap:not(.garden) .plotLinks,#yardMap.garden .buildingLines{display:none}
+#yardMap .plotPin{background:#3b542c;border-color:#e8efad;min-height:31px}
+#yardMap .plotPin:is(:hover,:focus-visible){background:#ffe4a6;color:#20291b}
+@media(max-width:570px){.yardHeading{gap:5px}.yardHeading h2{font-size:19px}.yardGuide{display:none}#gardenLayer,#closeYard{font-size:12px;padding:9px 10px}}
+@media(max-height:550px) and (min-width:590px){#gardenLayer{width:100%;font-size:12px;padding:8px}.yardHeading,.yardBottom{gap:7px;padding:8px}.yardGuide{display:none}#yardCaption{font-size:11px}}
 
 #quickButtons{position:fixed;right:3vw;top:max(26px,env(safe-area-inset-top));display:flex;align-items:center;gap:8px;z-index:2}
 #quickButtons #browse{position:static}
@@ -280,8 +323,9 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <div class="filmLinks"><button type="button" hidden id="listenAt" aria-pressed="false">Слушать · 9 с</button><a hidden target="_blank" rel="noopener" id="watchAt">К этому месту в фильме ↗</a></div>
 <div class="line"><label><input type="checkbox" id="enlargedAuto" data-auto> Менять кадр при повороте</label></div><p id="remark"></p>
 </dialog>
+<button id="useDoor" type="button" hidden aria-pressed="false">Открыть · E</button>
 <button id="bonnet" type="button" aria-pressed="false" hidden>Открыть Таврию · E</button>
-<section id="help" hidden><h2>Ламаное · лето в селе</h2><p><a id="filmIndex" target="_blank" rel="noopener" hidden>По следам съёмки ↗</a></p><p>Откройте снимок или нажмите <b>F</b>, чтобы сравнить запись с тем, что видите сейчас. В альбоме кнопка «Снимки» меняет режим просмотра и открывает весь архив. У Таврии нажмите <b>E</b>, чтобы поднять капот и заднюю дверь.</p><p id="lightRow" hidden><label><input type="checkbox" id="trace" checked> Объёмный свет и отражения · G</label></p><p class="yardActions"><button type="button" id="openYard">Схема участка</button><button type="button" id="yardTour" title="Прогулка на 43 секунды">От колодца к хлеву · J</button><button type="button" id="uphill" title="Прогулка на 1 минуту 24 секунды">По узвозу · U</button></p><p>Красный мотоцикл стоит у белых кирпичей под деревом (вид 61). В проходе у кухни лежит урожай (вид 62). От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. За двором росла высокая кукуруза. Поворот на узвоз находится в стороне, за полем. Выберите вид 48, чтобы подойти к стеблям, или 49, чтобы выйти на подъём. На виде 12 можно проследить стежку от двора до улицы вдоль Псла. У кухни растёт «Белый налив». Слева за сараем есть проход к туалету. Между проходом и клубникой натянута рабица в человеческий рост. На виде 55 видны белый погреб и цыплята за сеткой, на виде 56 — хлев и погреб со стороны дороги. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>Звук включается после первого нажатия. Кнопка с динамиком и клавиша <b>V</b> включают и выключают звук. В шлеме нажмите основную кнопку правого контроллера. Клавиша <b>P</b> ставит животных и звуки на паузу.</p><p>Кудахтанье, мяуканье, часы и возня под Таврией воссозданы для прогулки. Реплики механика озвучены синтетическим голосом.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
+<section id="help" hidden><h2>Ламаное · лето в селе</h2><p><a id="filmIndex" target="_blank" rel="noopener" hidden>По следам съёмки ↗</a></p><p>Откройте снимок или нажмите <b>F</b>, чтобы сравнить запись с тем, что видите сейчас. В альбоме кнопка «Снимки» меняет режим просмотра и открывает весь архив. Если для снимка найден ракурс, нажмите «Встать на место съёмки». Положение камеры приблизительное. Клавиша <b>E</b> открывает и закрывает шкаф, чугунную дверцу второй печи и обе крышки Таврии. Подойдите к предмету и повернитесь к нему. На сенсорном экране нажмите кнопку над меню.</p><p id="lightRow" hidden><label><input type="checkbox" id="trace" checked> Объёмный свет и отражения · G</label></p><p class="yardActions"><button type="button" id="openYard">Схема участка</button><button type="button" id="yardTour" title="Прогулка на 43 секунды">От колодца к хлеву · J</button><button type="button" id="uphill" title="Прогулка на 1 минуту 24 секунды">По узвозу · U</button></p><p>Красный мотоцикл стоит у белых кирпичей под деревом (вид 61). В проходе у кухни лежит урожай (вид 62). От крыльца идите к летней кухне и сверните налево на стежку. Мимо георгинов спуститесь к груше и голубому колодцу. Перед огородом, под деревьями, стоит Таврия. В другую сторону за хатой начинается подъём. За двором росла высокая кукуруза. Поворот на узвоз находится в стороне, за полем. Выберите вид 48, чтобы подойти к стеблям, или 49, чтобы выйти на подъём. От линии входа до ближнего края дороги вдоль стежки 35 м. На виде 12 видны огороды и долина Псла. У кухни растёт «Белый налив». Справа за порогом сарая стоят мешки зерна. За сараем проход к туалету, рядом клетки кроликов. Дальше к дороге за рабицей растёт клубника. У сада девять кустов смородины. На виде 55 видны белый погреб и цыплята за сеткой, на виде 56 — хлев и погреб со стороны дороги. Положение хаты, границы и размеры участка приблизительные.</p><p>Прогулка сразу открывается в 3D. Свет рассчитан в Blender. Кнопка 360° открывает неподвижную панораму последней точки обзора. Поверните камеру или приблизьте детали колёсиком мыши. Шаг или кнопка «Войти в 3D» вернут вас в прогулку. В альбоме собраны все виды, клавиша M открывает альбом.</p><p>Идите клавишами WASD или левым стиком. Поворот мышью, пальцем или стрелками. Правая кнопка и Esc освобождают мышь. R возвращает к началу вида. K переключает три вида у кухни, от лавки к двери и обратно ко двору.</p><p>Звук включается после первого нажатия. Кнопка с динамиком и клавиша <b>V</b> включают и выключают звук. В шлеме нажмите основную кнопку правого контроллера. Клавиша <b>P</b> ставит животных и звуки на паузу.</p><p>Кудахтанье, мяуканье, часы и возня под Таврией воссозданы для прогулки. Реплики механика озвучены синтетическим голосом.</p><p>«План» показывает комнаты или двор. Нажмите на свободное место для переноса. «Назад» возвращает на прежнее место.</p>
 <p>При повороте и наклоне камеры появляется один снимок с близкого ракурса. Когда подтверждённого кадра нет, карточка скрывается. Кнопка «Архив» возвращает или скрывает кадр, <b>F</b> открывает сравнение с вашим видом.</p>
 <p><label><input id="autoArchive" type="checkbox" data-auto> Показывать кадры по направлению взгляда · B</label></p>
 <p>В шлеме показ снимков переключает боковая кнопка захвата.</p>
@@ -294,9 +338,11 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 </div>
 <dialog id="album" aria-labelledby="albumTitle">
 <div class="bar"><h2 id="albumTitle">Ламаное · 74 вида</h2><button type="button" aria-pressed="false" id="archSwitch">Снимки</button><button id="back" hidden>← Все виды</button><button id="dismiss">Закрыть</button></div>
+<div id="explore19"><strong>Сразу в 3D</strong></div>
+<div id="period19"><button type="button" data-year="all" aria-pressed="true">Все годы</button><button type="button" data-year="1995">Август 1995</button><button type="button" data-year="1996">Июнь 1996</button><button type="button" data-year="0">Без даты</button><p id="when19">Даты указаны по штампам и соседним кадрам одной записи.</p></div>
 <div id="grid"></div>
 <div id="filmGrid" hidden></div>
-<figure id="originalFrame" hidden><img id="originalImage" alt=""><figcaption><span id="originalStamp"></span><a hidden id="originalFilm" target="_blank" rel="noopener">К этому месту в фильме ↗</a></figcaption></figure>
+<figure id="originalFrame" hidden><img id="originalImage" alt=""><figcaption><span id="originalStamp"></span><button type="button" id="followFrame" hidden>Встать на место съёмки</button><a hidden id="originalFilm" target="_blank" rel="noopener">К этому месту в фильме ↗</a></figcaption></figure>
 <div id="single" hidden><div class="duo">
 <figure class="record"><figcaption id="stillSource">Семейный архив</figcaption><img id="stillOriginal" alt=""></figure>
 <figure class="copy"><figcaption>Реконструкция</figcaption><img alt="Реконструкция" id="still" draggable="false"></figure></div>
@@ -304,24 +350,25 @@ progress::-moz-progress-bar{background:#f7d493;border-radius:6px}
 <div id="stillNote"></div><div class="controls"><span id="caption"></span><button id="earlier" aria-label="Предыдущий кадр">←</button><button id="later" aria-label="Следующий кадр">→</button><button id="see">Встать здесь</button><button id="see360">360°</button></div></div></dialog>
 <dialog id="yardMap" aria-labelledby="yardHeading" aria-describedby="yardCaption">
  <div class="yardHeading">
-  <div><h2 id="yardHeading">Участок</h2><div class="yardGuide">Пунктиром показана граница</div></div>
+  <div><h2 id="yardHeading">Участок</h2><div class="yardGuide">Граница по схеме</div></div>
+  <button type="button" id="gardenLayer" aria-pressed="false">Сад и огород</button>
   <button type="button" id="closeYard" autofocus>Закрыть</button>
  </div>
  <div class="yardScene">
   <img id="yardImage" alt="Двор сверху. Слева хлев и погреб, в середине сарай, справа хата и колодец. Дорога внизу.">
   <svg viewBox="0 0 2048 1536" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
- <g stroke-linejoin="round" fill="none">
+ <g class="buildingLines" stroke-linejoin="round" fill="none">
  <polyline points="335.45,65.32 1698.43,65.32 1698.43,677.96 1425.12,677.96 1425.12,987.63 1191.72,987.63" stroke="#14291d" stroke-width="15" stroke-opacity=".87" stroke-dasharray="39 18"/>
  <polyline points="335.45,65.32 1698.43,65.32 1698.43,677.96 1425.12,677.96 1425.12,987.63 1191.72,987.63" stroke="#ffdb88" stroke-width="8" stroke-dasharray="39 18"/>
- </g><path d="M580.855,211.862 L413,152" stroke="#102d24" stroke-width="8"/><path d="M580.855,211.862 L413,152" stroke="#fff5d4" stroke-width="4"/><circle cx="580.855" cy="211.862" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M905.71,307.553 L818,137" stroke="#102d24" stroke-width="8"/><path d="M905.71,307.553 L818,137" stroke="#fff5d4" stroke-width="4"/><circle cx="905.71" cy="307.553" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1433.6,333.683 L1615,168" stroke="#102d24" stroke-width="8"/><path d="M1433.6,333.683 L1615,168" stroke="#fff5d4" stroke-width="4"/><circle cx="1433.6" cy="333.683" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M473.159,406.069 L245,543" stroke="#102d24" stroke-width="8"/><path d="M473.159,406.069 L245,543" stroke="#fff5d4" stroke-width="4"/><circle cx="473.159" cy="406.069" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M709.738,782.124 L491,969" stroke="#102d24" stroke-width="8"/><path d="M709.738,782.124 L491,969" stroke="#fff5d4" stroke-width="4"/><circle cx="709.738" cy="782.124" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1280.0,738.692 L1554,690" stroke="#102d24" stroke-width="8"/><path d="M1280.0,738.692 L1554,690" stroke="#fff5d4" stroke-width="4"/><circle cx="1280.0" cy="738.692" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1185.721448275862,145.83151724137932 L1192,387" stroke="#102d24" stroke-width="8"/><path d="M1185.721448275862,145.83151724137932 L1192,387" stroke="#fff5d4" stroke-width="4"/><circle cx="1185.721448275862" cy="145.83151724137932" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1344.618,588.6232413793103 L1705,425" stroke="#102d24" stroke-width="8"/><path d="M1344.618,588.6232413793103 L1705,425" stroke="#fff5d4" stroke-width="4"/><circle cx="1344.618" cy="588.6232413793103" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M927.249724137931,553.6659999999999 L713,500" stroke="#102d24" stroke-width="8"/><path d="M927.249724137931,553.6659999999999 L713,500" stroke="#fff5d4" stroke-width="4"/><circle cx="927.249724137931" cy="553.6659999999999" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1169.832,902.532 L1540,1023" stroke="#102d24" stroke-width="8"/><path d="M1169.832,902.532 L1540,1023" stroke="#fff5d4" stroke-width="4"/><circle cx="1169.832" cy="902.532" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1133.462,1445.959 L1570,1361" stroke="#102d24" stroke-width="8"/><path d="M1133.462,1445.959 L1570,1361" stroke="#fff5d4" stroke-width="4"/><circle cx="1133.462" cy="1445.959" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1080.4966206896552,1077.6715172413794 L710,1288" stroke="#102d24" stroke-width="8"/><path d="M1080.4966206896552,1077.6715172413794 L710,1288" stroke="#fff5d4" stroke-width="4"/><circle cx="1080.4966206896552" cy="1077.6715172413794" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1023.2938620689654,659.2439310344828 L1028,760" stroke="#102d24" stroke-width="8"/><path d="M1023.2938620689654,659.2439310344828 L1028,760" stroke="#fff5d4" stroke-width="4"/><circle cx="1023.2938620689654" cy="659.2439310344828" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/></svg><button type="button" class="yardPin" style="left:20.166%;top:9.896%" data-yard="47" data-yard-angle="-94.938" aria-label="Хлев · открыть вид 47" title="Хлев и туалет · 47">Хлев</button><button type="button" class="yardPin" style="left:39.941%;top:8.919%" data-yard="60" aria-label="Сарай · открыть вид 60" title="Тёмная крыша летней кухни и курятника · 60">Сарай</button><button type="button" class="yardPin" style="left:78.857%;top:10.938%" data-yard="1" aria-label="Хата · открыть вид 1" title="Хата · 1">Хата</button><button type="button" class="yardPin" style="left:11.963%;top:35.352%" data-yard="47" data-yard-angle="-142.031" aria-label="Туалет · открыть вид 47" title="Хлев и туалет · 47">Туалет</button><button type="button" class="yardPin" style="left:23.975%;top:63.086%" data-yard="55" aria-label="Погреб · открыть вид 55" title="Погреб · 55">Погреб</button><button type="button" class="yardPin" style="left:75.879%;top:44.922%" data-yard="25" aria-label="Колодец · открыть вид 25" title="Колодец · 25">Колодец</button><button type="button" class="yardPin" style="left:58.203%;top:25.195%" data-yard="33" aria-label="Кошка · открыть вид 33" title="Кошка · 33">Кошка</button><button type="button" class="yardPin" style="left:83.252%;top:27.669%" data-yard="61" aria-label="Мотоцикл · открыть вид 61" title="Мотоцикл · 61">Мотоцикл</button><button type="button" class="yardPin" style="left:34.814%;top:32.552%" data-yard="62" aria-label="Урожай · открыть вид 62" title="Урожай · 62">Урожай</button><button type="button" class="yardPin" style="left:75.195%;top:66.602%" data-yard="57" aria-label="Таврия · открыть вид 57" title="Таврия · 57">Таврия</button><button type="button" class="yardPin" style="left:76.660%;top:88.607%" data-yard="23" aria-label="Дорога · открыть вид 23" title="Дорога · 23">Дорога</button><button type="button" class="yardPin" style="left:34.668%;top:83.854%" data-yard="63" aria-label="Мотоцикл с коляской · открыть вид 63" title="Мотоцикл с коляской · 63">С коляской</button><button type="button" class="yardPin" style="left:50.195%;top:49.479%" data-yard="64" aria-label="Кровать · открыть вид 64" title="Кровать · 64">Кровать</button>
+ </g><g class="buildingLines"><path d="M580.855,211.862 L413,152" stroke="#102d24" stroke-width="8"/><path d="M580.855,211.862 L413,152" stroke="#fff5d4" stroke-width="4"/><circle cx="580.855" cy="211.862" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M905.71,307.553 L818,137" stroke="#102d24" stroke-width="8"/><path d="M905.71,307.553 L818,137" stroke="#fff5d4" stroke-width="4"/><circle cx="905.71" cy="307.553" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1433.6,333.683 L1615,168" stroke="#102d24" stroke-width="8"/><path d="M1433.6,333.683 L1615,168" stroke="#fff5d4" stroke-width="4"/><circle cx="1433.6" cy="333.683" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M473.159,406.069 L245,543" stroke="#102d24" stroke-width="8"/><path d="M473.159,406.069 L245,543" stroke="#fff5d4" stroke-width="4"/><circle cx="473.159" cy="406.069" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M709.738,782.124 L491,969" stroke="#102d24" stroke-width="8"/><path d="M709.738,782.124 L491,969" stroke="#fff5d4" stroke-width="4"/><circle cx="709.738" cy="782.124" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1280.0,738.692 L1554,690" stroke="#102d24" stroke-width="8"/><path d="M1280.0,738.692 L1554,690" stroke="#fff5d4" stroke-width="4"/><circle cx="1280.0" cy="738.692" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1185.721448275862,145.83151724137932 L1192,387" stroke="#102d24" stroke-width="8"/><path d="M1185.721448275862,145.83151724137932 L1192,387" stroke="#fff5d4" stroke-width="4"/><circle cx="1185.721448275862" cy="145.83151724137932" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1344.618,588.6232413793103 L1705,425" stroke="#102d24" stroke-width="8"/><path d="M1344.618,588.6232413793103 L1705,425" stroke="#fff5d4" stroke-width="4"/><circle cx="1344.618" cy="588.6232413793103" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M927.249724137931,553.6659999999999 L713,500" stroke="#102d24" stroke-width="8"/><path d="M927.249724137931,553.6659999999999 L713,500" stroke="#fff5d4" stroke-width="4"/><circle cx="927.249724137931" cy="553.6659999999999" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1169.832,902.532 L1540,1023" stroke="#102d24" stroke-width="8"/><path d="M1169.832,902.532 L1540,1023" stroke="#fff5d4" stroke-width="4"/><circle cx="1169.832" cy="902.532" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1133.462,1462.413 L1570,1361" stroke="#102d24" stroke-width="8"/><path d="M1133.462,1462.413 L1570,1361" stroke="#fff5d4" stroke-width="4"/><circle cx="1133.462" cy="1462.413" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1080.4966206896552,1077.6715172413794 L710,1288" stroke="#102d24" stroke-width="8"/><path d="M1080.4966206896552,1077.6715172413794 L710,1288" stroke="#fff5d4" stroke-width="4"/><circle cx="1080.4966206896552" cy="1077.6715172413794" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/><path d="M1023.2938620689654,659.2439310344828 L1028,760" stroke="#102d24" stroke-width="8"/><path d="M1023.2938620689654,659.2439310344828 L1028,760" stroke="#fff5d4" stroke-width="4"/><circle cx="1023.2938620689654" cy="659.2439310344828" r="12" fill="#ffdd8d" stroke="#173328" stroke-width="5"/></g></svg><button type="button" class="yardPin" style="left:20.166%;top:9.896%" data-yard="47" data-yard-angle="-94.938" aria-label="Хлев · открыть вид 47" title="Хлев и туалет · 47">Хлев</button><button type="button" class="yardPin" style="left:39.941%;top:8.919%" data-yard="60" aria-label="Сарай · открыть вид 60" title="Тёмная крыша летней кухни и курятника · 60">Сарай</button><button type="button" class="yardPin" style="left:78.857%;top:10.938%" data-yard="1" aria-label="Хата · открыть вид 1" title="Хата · 1">Хата</button><button type="button" class="yardPin" style="left:11.963%;top:35.352%" data-yard="47" data-yard-angle="-142.031" aria-label="Туалет · открыть вид 47" title="Хлев и туалет · 47">Туалет</button><button type="button" class="yardPin" style="left:23.975%;top:63.086%" data-yard="55" aria-label="Погреб · открыть вид 55" title="Погреб · 55">Погреб</button><button type="button" class="yardPin" style="left:75.879%;top:44.922%" data-yard="25" aria-label="Колодец · открыть вид 25" title="Колодец · 25">Колодец</button><button type="button" class="yardPin" style="left:58.203%;top:25.195%" data-yard="33" aria-label="Кошка · открыть вид 33" title="Кошка · 33">Кошка</button><button type="button" class="yardPin" style="left:83.252%;top:27.669%" data-yard="61" aria-label="Мотоцикл · открыть вид 61" title="Мотоцикл · 61">Мотоцикл</button><button type="button" class="yardPin" style="left:34.814%;top:32.552%" data-yard="62" aria-label="Урожай · открыть вид 62" title="Урожай · 62">Урожай</button><button type="button" class="yardPin" style="left:75.195%;top:66.602%" data-yard="57" aria-label="Таврия · открыть вид 57" title="Таврия · 57">Таврия</button><button type="button" class="yardPin" style="left:76.660%;top:88.607%" data-yard="23" aria-label="Дорога · открыть вид 23" title="Дорога · 23">Дорога</button><button type="button" class="yardPin" style="left:34.668%;top:83.854%" data-yard="63" aria-label="Мотоцикл с коляской · открыть вид 63" title="Мотоцикл с коляской · 63">С коляской</button><button type="button" class="yardPin" style="left:50.195%;top:49.479%" data-yard="64" aria-label="Кровать · открыть вид 64" title="Кровать · 64">Кровать</button><svg viewBox="0 0 2048 1536" class="plotLinks" aria-hidden="true"><polyline points="1785.82,59.32 1785.82,963.27 1745.14,956.09 1295.71,952.85" fill="none" stroke="#14291d" stroke-width="15" stroke-linejoin="round" stroke-dasharray="39 18"/><polyline points="1785.82,59.32 1785.82,963.27 1745.14,956.09 1295.71,952.85" fill="none" stroke="#ffdb88" stroke-width="8" stroke-linejoin="round" stroke-dasharray="39 18"/><path d="M360.51868965517235,162.07427586206896 L264,140" stroke="#243517" stroke-width="9"/><path d="M360.51868965517235,162.07427586206896 L264,140" stroke="#fff6ca" stroke-width="4"/><circle cx="360.51868965517235" cy="162.07427586206896" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M462.2124827586206,558.9625517241379 L375,638" stroke="#243517" stroke-width="9"/><path d="M462.2124827586206,558.9625517241379 L375,638" stroke="#fff6ca" stroke-width="4"/><circle cx="462.2124827586206" cy="558.9625517241379" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M568.1435172413792,984.8053103448276 L373,1051" stroke="#243517" stroke-width="9"/><path d="M568.1435172413792,984.8053103448276 L373,1051" stroke="#fff6ca" stroke-width="4"/><circle cx="568.1435172413792" cy="984.8053103448276" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M1053.6607586206896,676.1928965517241 L933,587" stroke="#243517" stroke-width="9"/><path d="M1053.6607586206896,676.1928965517241 L933,587" stroke="#fff6ca" stroke-width="4"/><circle cx="1053.6607586206896" cy="676.1928965517241" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M1081.5559310344827,707.2660000000001 L972,875" stroke="#243517" stroke-width="9"/><path d="M1081.5559310344827,707.2660000000001 L972,875" stroke="#fff6ca" stroke-width="4"/><circle cx="1081.5559310344827" cy="707.2660000000001" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M1240.0993793103448,875.3432413793103 L1133,1176" stroke="#243517" stroke-width="9"/><path d="M1240.0993793103448,875.3432413793103 L1133,1176" stroke="#fff6ca" stroke-width="4"/><circle cx="1240.0993793103448" cy="875.3432413793103" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M1564.954551724138,953.0260000000001 L1632,923" stroke="#243517" stroke-width="9"/><path d="M1564.954551724138,953.0260000000001 L1632,923" stroke="#fff6ca" stroke-width="4"/><circle cx="1564.954551724138" cy="953.0260000000001" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M1674.0635172413793,333.68255172413797 L1706,245" stroke="#243517" stroke-width="9"/><path d="M1674.0635172413793,333.68255172413797 L1706,245" stroke="#fff6ca" stroke-width="4"/><circle cx="1674.0635172413793" cy="333.68255172413797" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/><path d="M1270.4662758620689,226.33910344827586 L994,194" stroke="#243517" stroke-width="9"/><path d="M1270.4662758620689,226.33910344827586 L994,194" stroke="#fff6ca" stroke-width="4"/><circle cx="1270.4662758620689" cy="226.33910344827586" r="13" fill="#f0bf68" stroke="#143118" stroke-width="4"/></svg><button type="button" class="plotPin" hidden data-plot="squash" style="left:12.891%;top:9.115%">Кабачки</button><button type="button" class="plotPin" hidden data-plot="rabbits" style="left:18.311%;top:41.536%">Клетки</button><button type="button" class="plotPin" hidden data-plot="berries" style="left:18.213%;top:68.424%">Клубника</button><button type="button" class="plotPin" hidden data-plot="pear" style="left:45.557%;top:38.216%">Груша</button><button type="button" class="plotPin" hidden data-plot="sand" style="left:47.461%;top:56.966%">Песок</button><button type="button" class="plotPin" hidden data-plot="apricot" style="left:55.322%;top:76.562%">Абрикос</button><button type="button" class="plotPin" hidden data-plot="currants" style="left:79.688%;top:60.091%">Смородина</button><button type="button" class="plotPin" hidden data-plot="raspberries" style="left:83.301%;top:15.951%">Малина</button><button type="button" class="plotPin" hidden data-plot="porch" style="left:48.535%;top:12.630%">Сени</button>
 
   <button type="button" id="yardRetry" hidden>Загрузить план ещё раз</button>
  </div>
  <div class="yardBottom">
-  <div id="yardCaption">Нажмите на название, чтобы оказаться рядом. Размеры построек приблизительные.</div>
+  <div id="yardCaption">Нажмите на название, чтобы подойти. От входа в хату до ближнего края асфальта 35 м.</div>
   <button type="button" id="walkYard">От колодца к хлеву · 43 с</button>
  </div>
 </dialog>
 
-<script src="app.js?v=0612285bec0f"></script>
+<script src="app.js?v=b14f86fe2c4d"></script>
 </body></html>
