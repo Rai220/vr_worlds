@@ -494,7 +494,47 @@ $ui('#pause').onclick=pauseBirds;
 if(paused)$ui('#pause').textContent='Продолжить';
 document.addEventListener('visibilitychange',()=>{last=0;stop()});
 
-const $=q=>document.querySelector(q);let cv=$('canvas'),gl=new URLSearchParams(location.search).get('mode')==='cpu'?null:cv.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true});
+// Device hints select a starting point. Only the user's manual choice is persisted.
+function onWindows(browser){
+ const platform=browser.userAgentData?.platform||browser.platform||browser.userAgent||'';
+ return /^Win|Windows NT/i.test(platform)
+}
+function firstPreset(g,browser){
+ if(!g)return 'balanced';
+ let renderer='';
+ try{
+  const info=g.getExtension('WEBGL_debug_renderer_info');
+  if(info)renderer=g.getParameter(info.UNMASKED_VENDOR_WEBGL)+' '+g.getParameter(info.UNMASKED_RENDERER_WEBGL)
+ }catch{} // GPU identification can be disabled by the browser.
+ if(/swiftshader|llvmpipe|software rasterizer|microsoft basic render/i.test(renderer))return 'fast';
+ return onWindows(browser)&&/nvidia|geforce|quadro/i.test(renderer)?'full':'balanced'
+}
+function screenMeter(){
+ // Collect adjacent rendered frames only. Menus, sparse clock ticks inside the
+ // house, tab switches and camera loads must not look like a slow graphics card.
+ let prev=0,warmup=0,span=0,count=0,slow=0,strikes=0;
+ function reset(){prev=warmup=span=count=slow=strikes=0}
+ function sample(t,level){
+  const dt=t-prev;
+  if(!prev||dt<=0||dt>300){reset();prev=t;return level}
+  prev=t;
+  if(warmup<650){warmup+=dt;return level}
+  span+=Math.min(dt,70);count++;
+  if(dt>22)slow++;
+  if(span<1200)return level;
+  // Require two consecutive slow periods. One slow texture upload cannot
+  // change quality. Avoid oscillations at the display's refresh-rate limit.
+  strikes=span/count>23.5&&slow/count>=.4?strikes+1:0;
+  span=count=slow=0;
+  if(strikes<2)return level;
+  reset();
+  return level==='full'?'balanced':'fast'
+ }
+ return {reset,sample}
+}
+if(typeof module!=='undefined')module.exports={firstPreset,onWindows,screenMeter};
+
+const $=q=>document.querySelector(q);let cv=$('canvas'),gl=new URLSearchParams(location.search).get('mode')==='cpu'?null:cv.getContext('webgl2',{alpha:false,antialias:true,preserveDrawingBuffer:true,powerPreference:onWindows(navigator)?'high-performance':'default'});
 function bytes(s){
  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);
  const raw=atob(s),out=new Uint8Array(raw.length);
@@ -562,7 +602,7 @@ function openArt(){
 }
 let artStart=null,focusId=0,waitingLight=false,planOrigin=null;
 function go(i,pose=null){
- insideDoors.reset();artStart=null;planOrigin=null;zoom=pose?.zoom||1;
+ timing.reset();insideDoors.reset();artStart=null;planOrigin=null;zoom=pose?.zoom||1;
  endTour();
  index=(i+D.views.length)%D.views.length;const v=D.views[index];
  if(pose){({x,y,z,yaw,pitch,wantPano}=pose)}
@@ -614,8 +654,11 @@ function move(dx,dy){
  }
  if(n)dirty=true
 }
-function stop(){held.clear();joy=[0,0];touch=null;$('#joy i').style.transform=''}
-onblur=stop;document.onpointerlockchange=stop;
+function resetPointer(){joy=[0,0];touch=null;$('#joy i').style.transform=''}
+function stop(){held.clear();resetPointer()}
+// Pointer lock notifications can arrive after a new movement key was pressed.
+// Stop the keyboard at the actual exit gesture, never on a queued notification.
+onblur=stop;document.onpointerlockchange=resetPointer;
 onkeydown=e=>{
  if(yardMap.open)return;
  if(!draw||switched&&gl||document.body.classList.contains('starting')||xr||gallery.open||archive.onkey(e))return;if(e.code==="KeyM"){$("#browse").click();return}if(e.code==="KeyP")pauseBirds(); if(e.target.tagName==='SELECT'&&e.code!=='Escape')return;
@@ -637,7 +680,7 @@ cv.oncontextmenu=e=>{e.preventDefault();document.exitPointerLock?.()};
 let fallback=false;
 document.onpointerlockerror=()=>{fallback=true;$('#hint').textContent='Тяните мышью для обзора · WASD — идти'};
 cv.onpointerdown=e=>{
- if(e.button===2){document.exitPointerLock?.();return}
+ if(e.button===2){stop();document.exitPointerLock?.();return}
  if(e.button||document.pointerLockElement)return;
  if(cut){
  const m=basis(),u=(2*e.clientX-innerWidth)/innerHeight/focal(),v=(1-2*e.clientY/innerHeight)/focal(),d=[0,1,2].map(k=>u*m[3+k]+v*m[6+k]+m[9+k]),t=landHit([x,y,z],d,120),a=x+t*d[0],b=y+t*d[1];if(!t)return;
@@ -684,7 +727,7 @@ function listenAt(m){
 function tick(t){
  if(xr)return;
  if(waitingLight||waitingPano||gallery.open||yardMap.open||archive.lightbox()){
-  soundscape.hold();raf=requestAnimationFrame(tick);return
+  timing.reset();soundscape.hold();raf=requestAnimationFrame(tick);return
  }
  const dt=last?Math.min(.12,(t-last)*.001):.016;lightCapture.time(dt);step(dt);last=t;
  if(tour>=0){if(!document.hidden)advance(dt)}
@@ -692,6 +735,7 @@ function tick(t){
  const prevTick=soundscape.second,camera=basis();listenAt(camera);
  if(panoIndex<0&&!air&&prevTick!==soundscape.second&&hypot(x-4.56,y-4.65)<10)dirty=true;
  tavria.update(dt);insideDoors.update(dt);archive.step(dt);
+ measureScreen(t);
  if(dirty&&panoIndex<0)updateFlock();
  if(dirty){
   dirty=false;const f=focal(),r=cv.width/cv.height;
@@ -703,20 +747,36 @@ function tick(t){
  }
  raf=requestAnimationFrame(tick)
 }
-// Resolution is a fixed property of the screen view. Changing position,
-// turning, opening a photo or zooming never lowers the rendering budget.
+// Selection and effective quality are separate: a temporary load on one
+// machine must never save a lower preset for subsequent visits.
 const qualityUI=$('#screenQuality'),qualityKey='lamanoe.screen.1';
+const qualityNames={fast:'Быстрее',balanced:'Баланс',full:'Детальнее'};
 function readQuality(){
  const choice=new URLSearchParams(location.search).get('quality');
- if(['fast','balanced','full'].includes(choice))return choice;
+ if(choice==='auto'||Object.hasOwn(qualityNames,choice))return choice;
  try{
   const saved=localStorage.getItem(qualityKey);
-  if(['fast','balanced','full'].includes(saved))return saved
+  if(Object.hasOwn(qualityNames,saved))return saved
  }catch{}
- return 'balanced'
+ return 'auto'
 }
-let screenQuality=readQuality();
+let qualityChoice=readQuality();
+let screenQuality=qualityChoice==='auto'?firstPreset(gl,navigator):qualityChoice;
+const timing=screenMeter();
+function measureScreen(t){
+ if(!gl||qualityChoice!=='auto'||screenQuality==='fast')return;
+ if(!dirty||air||paused||panoIndex>=0||document.hidden||!$('#help').hidden||
+    document.body.classList.contains('starting')||gl.isContextLost()){
+  timing.reset();return
+ }
+ const next=timing.sample(t,screenQuality);
+ if(next!==screenQuality){
+  screenQuality=next;
+  resize()
+ }
+}
 function resize(){
+ timing.reset();
  const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);
  const limit=screenQuality==='fast'?1048576:screenQuality==='balanced'?1764000:Infinity;
  const ratio=gl?Math.min(2,devicePixelRatio||1,Math.sqrt(limit/(w*h))):Math.min(1,1100/w,780/h);
@@ -724,14 +784,27 @@ function resize(){
  if(cv.width!==width)cv.width=width;
  if(cv.height!==height)cv.height=height;
  qualityUI.hidden=!gl;
- for(const el of qualityUI.querySelectorAll('[data-quality]'))el.setAttribute('aria-pressed',String(el.dataset.quality===screenQuality));
+ for(const el of qualityUI.querySelectorAll('[data-quality]'))el.setAttribute('aria-pressed',String(el.dataset.quality===qualityChoice));
+ $('#activePreset').textContent=qualityChoice==='auto'?qualityNames[screenQuality]+' · ':'';
  $('#pixelSize').textContent=width+' × '+height;
  dirty=true
 }
 for(const el of qualityUI.querySelectorAll('[data-quality]'))el.onclick=()=>{
  if(!gl||xr)return;
- screenQuality=el.dataset.quality;
- try{localStorage.setItem(qualityKey,screenQuality)}catch{}
+ qualityChoice=el.dataset.quality;
+ screenQuality=qualityChoice==='auto'?firstPreset(gl,navigator):qualityChoice;
+ try{
+  if(qualityChoice==='auto')localStorage.removeItem(qualityKey);
+  else localStorage.setItem(qualityKey,qualityChoice)
+ }catch{}
+ // After a user selection a previously opened preset link should not undo it on reload.
+ try{
+  const current=new URL(location.href);
+  if(current.searchParams.has('quality')){
+   current.searchParams.delete('quality');
+   history.replaceState(history.state,'',current)
+  }
+ }catch{}
  resize()
 };
 let stereo=[],vrFrames=0;
